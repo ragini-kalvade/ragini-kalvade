@@ -1,4 +1,4 @@
-// RK Systems portfolio interactions
+// Portfolio interactions
 
 const PROJECTS = [
     {
@@ -7,13 +7,13 @@ const PROJECTS = [
         category: 'Agentic AI / Prediction Systems',
         outcome: 'Multi-agent forecasting system for Kalshi markets combining parallel model reasoning, evidence fusion, and calibrated judge arbitration.',
         bullets: [
-            'Built parallel DeepSeek and Claude pipelines with a judge agent that audits bias, confidence, and correlated errors.',
-            'Gathered category-aware evidence from nine external APIs plus Tavily search with graceful degradation.'
+            'Built parallel DeepSeek R1 and Claude Sonnet pipelines with a judge agent auditing reasoning traces for overconfidence, anchoring, and correlated errors.',
+            'Fused category-aware evidence from 9+ external APIs across 12 event categories, returning calibrated probabilities in ~120s under a 10-minute, no-retry SLA.'
         ],
         tech: ['Python', 'FastAPI', 'LangGraph', 'OpenRouter', 'Multi-Agent'],
-        accent: '#00ff9d',
+        accent: '#5fb3a8',
         icon: 'trending_up',
-        status: 'CORE_SYS: STABLE',
+        note: 'The judge agent was the only thing stopping it being confidently wrong.',
         arch: 'AGENTIC',
         links: {
             github: 'https://github.com/ragini-kalvade/AI-Prophets-Forecasting404',
@@ -28,15 +28,15 @@ const PROJECTS = [
         number: '02',
         title: 'Flink-Neo4j GraphRAG Pipeline',
         category: 'Streaming Systems / Graph Retrieval',
-        outcome: 'Streaming GraphRAG system combining Flink, Neo4j, and Kubernetes for relationship-aware retrieval.',
+        outcome: 'Streaming GraphRAG system combining Flink, Neo4j, and Kubernetes for relationship-aware retrieval across 10K+ graph nodes.',
         bullets: [
-            'Processed document and entity streams with Apache Flink.',
-            'Modeled relationships in Neo4j to improve graph-aware retrieval.'
+            'Modeled concepts, entities, and contextual edges in Neo4j, improving multi-hop retrieval relevance by ~40%.',
+            'Deployed Flink streaming jobs on AWS EKS with sub-second ingestion latency.'
         ],
         tech: ['Flink', 'Neo4j', 'GraphRAG', 'EKS', 'Kubernetes'],
-        accent: '#d07bff',
+        accent: '#e0a34f',
         icon: 'account_tree',
-        status: 'CORE_SYS: LIVE',
+        note: 'The 40% was real. Getting Flink and Neo4j to agree on time was the hard part.',
         arch: 'STREAMING',
         links: {
             github: 'https://github.com/rkalv/MSR-Research-GraphRAG-Cloud-Pipeline',
@@ -51,15 +51,15 @@ const PROJECTS = [
         number: '03',
         title: 'Distributed Systems Simulator',
         category: 'Distributed Systems / Algorithms',
-        outcome: 'Actor-based simulator for distributed algorithms and message-passing behavior.',
+        outcome: 'Actor-based simulator for distributed algorithms and message-passing behavior on 100+ node topologies.',
         bullets: [
-            'Implemented distributed algorithm behavior over actor nodes and message channels.',
-            'Modeled snapshot markers, node state, and message flow for system-level experimentation.'
+            'Implemented Chandy-Lamport distributed snapshots and the Awerbuch Gamma Synchronizer over Akka typed actors.',
+            'Built structured telemetry and event tracing to validate distributed consistency under concurrent execution.'
         ],
         tech: ['Akka', 'Scala', 'Actors', 'Distributed Systems'],
-        accent: '#7bd0ff',
+        accent: '#79c9bd',
         icon: 'hub',
-        status: 'CORE_SYS: ACTIVE',
+        note: 'Chandy-Lamport is beautiful on paper and extremely annoying in Akka.',
         arch: 'DISTRIBUTED',
         links: {
             github: 'https://github.com/rkalv/distributed-sys-simulator'
@@ -72,15 +72,15 @@ const PROJECTS = [
         number: '04',
         title: 'Cloud-Native Incremental RAG Pipeline',
         category: 'ML Systems / Cloud Infrastructure',
-        outcome: 'Large-scale document ingestion and retrieval pipeline with incremental reprocessing, fault-tolerant checkpoints, and AWS deployment.',
+        outcome: 'Distributed RAG ingestion pipeline over 500+ research papers with incremental updates, cutting unnecessary recomputation by ~80%.',
         bullets: [
-            'Used Spark, hashing, checkpoints, and cloud orchestration to avoid redundant reprocessing.',
-            'Built retrieval infrastructure across embeddings, indexing, and AWS-backed storage.'
+            'Implemented tier-based change detection on metadata, content hashes, and chunk hashes, cutting embedding and indexing costs by ~60%.',
+            'Built idempotent chunk-tracing and Delta Lake checkpointing on AWS EMR, improving ingestion throughput ~3x vs full re-indexing.'
         ],
         tech: ['AWS', 'Spark', 'EMR', 'Delta Lake', 'RAG', 'Lucene'],
-        accent: '#f59e0b',
+        accent: '#c98c3c',
         icon: 'cloud_sync',
-        status: 'CORE_SYS: DEPLOYED',
+        note: '80% less recomputation, mostly by learning what not to recompute.',
         arch: 'ML-PIPELINE',
         links: {
             github: 'https://github.com/rkalv/incremental-spark-rag-pipeline',
@@ -101,9 +101,9 @@ const PROJECTS = [
             'Used robot expressions, lights, and structured evaluation to support learning.'
         ],
         tech: ['HRI', 'Robotics', 'UX Research', 'Misty'],
-        accent: '#ff6b9d',
+        accent: '#e8e2d4',
         icon: 'piano',
-        status: 'CORE_SYS: PUBLISHED',
+        note: 'A robot that teaches piano and never loses patience. Published at ACM.',
         arch: 'HRI',
         links: {
             publication: 'https://dl.acm.org/doi/10.1145/3776734.3794611'
@@ -258,14 +258,13 @@ function renderProjects() {
         article.className = 'rk-card project-card group';
         article.style.setProperty('--rk-accent', accent);
         article.style.setProperty('--rk-accent-rgb', hexToRgb(accent));
-        article.style.setProperty('--rk-status-delay', `${(index * 0.7).toFixed(1)}s`);
         article.innerHTML = `
             <div class="rk-corner rk-corner-tl" aria-hidden="true"></div>
             <div class="rk-corner rk-corner-br" aria-hidden="true"></div>
             <div class="rk-card-inner">
                 <div class="rk-node-row">
-                    <span class="rk-node-id">NODE_ID: ${escapeHtml(project.number)}</span>
-                    <span class="rk-entry-tag">ENTRY_VERIFIED</span>
+                    <span class="rk-node-id">${escapeHtml(project.number)}</span>
+                    <span class="rk-arch-badge">${escapeHtml(project.arch || 'SYSTEM')}</span>
                 </div>
                 <div class="rk-title-row">
                     <p class="rk-title">${escapeHtml(project.title)}</p>
@@ -273,8 +272,7 @@ function renderProjects() {
                 </div>
                 <p class="rk-desc">${escapeHtml(project.outcome)}</p>
                 <div class="rk-footer">
-                    <span class="rk-status-badge">${escapeHtml(project.status || 'CORE_SYS: ACTIVE')}</span>
-                    <span class="rk-arch-badge">ARCH: ${escapeHtml(project.arch || 'SYSTEM')}</span>
+                    <p class="rk-note">${escapeHtml(project.note || '')}</p>
                 </div>
                 <div class="rk-links">${buildRkLinks(project)}</div>
             </div>
@@ -284,25 +282,23 @@ function renderProjects() {
 
     const explore = document.createElement('article');
     explore.className = 'rk-card project-card group rk-card-explore';
-    explore.style.setProperty('--rk-accent', '#3d6ec9');
-    explore.style.setProperty('--rk-accent-rgb', hexToRgb('#3d6ec9'));
-    explore.style.setProperty('--rk-status-delay', `${(PROJECTS.length * 0.7).toFixed(1)}s`);
+    explore.style.setProperty('--rk-accent', '#8f9088');
+    explore.style.setProperty('--rk-accent-rgb', hexToRgb('#8f9088'));
     explore.innerHTML = `
         <div class="rk-corner rk-corner-tl" aria-hidden="true"></div>
         <div class="rk-corner rk-corner-br" aria-hidden="true"></div>
         <div class="rk-card-inner">
             <div class="rk-node-row">
-                <span class="rk-node-id">NODE_ID: +</span>
-                <span class="rk-entry-tag">ENTRY_OPEN</span>
+                <span class="rk-node-id">+</span>
+                <span class="rk-arch-badge">SOURCE</span>
             </div>
             <div class="rk-title-row">
                 <p class="rk-title">Explore My GitHub<span class="rk-cursor" aria-hidden="true"></span></p>
                 <i class="fab fa-github rk-icon rk-icon-fa" aria-hidden="true"></i>
             </div>
-            <p class="rk-desc">More engineering work, experiments, and research repositories.</p>
+            <p class="rk-desc">The rest of it &mdash; research repos, experiments, and coursework.</p>
             <div class="rk-footer">
-                <span class="rk-status-badge">CORE_SYS: OPEN</span>
-                <span class="rk-arch-badge">ARCH: SOURCE</span>
+                <p class="rk-note">Experiments, half-finished ideas, and the odd thing that worked.</p>
             </div>
             <div class="rk-links">
                 <a href="https://github.com/ragini-kalvade" target="_blank" rel="noopener" class="rk-link" aria-label="View Ragini Kalvade GitHub profile">// GITHUB →</a>
@@ -326,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSkillTabs();
     initExperienceTabs();
     initArtTechModes();
+    initConsoleGreeting();
 });
 
 const THEME_STORAGE_KEY = 'rk-theme';
@@ -511,6 +508,32 @@ function initRotatingWords() {
         idx = (idx + 1) % words.length;
         words[idx].classList.add('active');
     }, 4000);
+}
+
+// For whoever opens devtools. They are, statistically, the person I want to talk to.
+function initConsoleGreeting() {
+    const heading = 'color:#5fb3a8;font:600 13px ui-monospace,Menlo,monospace';
+    const body = 'color:#8f9088;font:400 12px ui-monospace,Menlo,monospace';
+
+    console.log('%cYou opened devtools.%c That is how I know you are an engineer.', heading, body);
+    console.log('%cType %crk.hire()%c if you want the short version.', body, heading, body);
+
+    window.rk = {
+        hire() {
+            console.log(
+                '%cRagini Kalvade%c\n' +
+                'Ships AI product features, and the retrieval and distributed systems under them.\n' +
+                'Currently: agent safety and multi-tenant hardening. Previously: trade finance at 2ms.\n' +
+                '%craginikalvade@gmail.com%c  ·  linkedin.com/in/ragini-kalvade',
+                heading, body, heading, body
+            );
+            return 'Ordinary tools. Used carefully.';
+        },
+        help() {
+            console.log('%crk.hire()%c  the short version', heading, body);
+            return undefined;
+        }
+    };
 }
 
 function initSkillTabs() {
