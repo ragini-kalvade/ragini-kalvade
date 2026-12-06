@@ -11,7 +11,7 @@ const PROJECTS = [
             'Fused category-aware evidence from 9+ external APIs across 12 event categories, returning calibrated probabilities in ~120s under a 10-minute, no-retry SLA.'
         ],
         tech: ['Python', 'FastAPI', 'LangGraph', 'OpenRouter', 'Multi-Agent'],
-        accent: '#5fb3a8',
+        accent: 'primary',
         icon: 'trending_up',
         note: 'The judge agent was the only thing stopping it being confidently wrong.',
         arch: 'AGENTIC',
@@ -34,7 +34,7 @@ const PROJECTS = [
             'Deployed Flink streaming jobs on AWS EKS with sub-second ingestion latency.'
         ],
         tech: ['Flink', 'Neo4j', 'GraphRAG', 'EKS', 'Kubernetes'],
-        accent: '#e0a34f',
+        accent: 'tertiary',
         icon: 'account_tree',
         note: 'The 40% was real. Getting Flink and Neo4j to agree on time was the hard part.',
         arch: 'STREAMING',
@@ -57,7 +57,7 @@ const PROJECTS = [
             'Built structured telemetry and event tracing to validate distributed consistency under concurrent execution.'
         ],
         tech: ['Akka', 'Scala', 'Actors', 'Distributed Systems'],
-        accent: '#79c9bd',
+        accent: 'primary',
         icon: 'hub',
         note: 'Chandy-Lamport is beautiful on paper and extremely annoying in Akka.',
         arch: 'DISTRIBUTED',
@@ -78,7 +78,7 @@ const PROJECTS = [
             'Built idempotent chunk-tracing and Delta Lake checkpointing on AWS EMR, improving ingestion throughput ~3x vs full re-indexing.'
         ],
         tech: ['AWS', 'Spark', 'EMR', 'Delta Lake', 'RAG', 'Lucene'],
-        accent: '#c98c3c',
+        accent: 'tertiary',
         icon: 'cloud_sync',
         note: '80% less recomputation, mostly by learning what not to recompute.',
         arch: 'ML-PIPELINE',
@@ -101,7 +101,7 @@ const PROJECTS = [
             'Used robot expressions, lights, and structured evaluation to support learning.'
         ],
         tech: ['HRI', 'Robotics', 'UX Research', 'Misty'],
-        accent: '#e8e2d4',
+        accent: 'primary',
         icon: 'piano',
         note: 'A robot that teaches piano and never loses patience. Published at ACM.',
         arch: 'HRI',
@@ -219,11 +219,16 @@ function ProjectVisualCanvas({ type, visualImage, visualDescription, visualCapti
     return figure;
 }
 
-function hexToRgb(hex) {
-    const value = String(hex).replace('#', '');
-    const n = parseInt(value, 16);
-    if (Number.isNaN(n)) return '123, 208, 255';
-    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+/* A project's accent names one of the site's accents rather than a hex, so a
+   card reads correctly in both themes instead of being pinned to one. */
+const RK_ACCENTS = {
+    primary: { color: 'var(--theme-primary)', rgb: 'var(--theme-primary-rgb)' },
+    tertiary: { color: 'var(--theme-tertiary)', rgb: 'var(--theme-tertiary-rgb)' },
+    neutral: { color: 'var(--theme-outline)', rgb: 'var(--theme-outline-rgb)' },
+};
+
+function rkAccent(name) {
+    return RK_ACCENTS[name] || RK_ACCENTS.primary;
 }
 
 function buildRkLinks(project) {
@@ -253,11 +258,11 @@ function renderProjects() {
     grid.innerHTML = '';
 
     PROJECTS.forEach((project, index) => {
-        const accent = project.accent || '#7bd0ff';
+        const accent = rkAccent(project.accent);
         const article = document.createElement('article');
         article.className = 'rk-card project-card group';
-        article.style.setProperty('--rk-accent', accent);
-        article.style.setProperty('--rk-accent-rgb', hexToRgb(accent));
+        article.style.setProperty('--rk-accent', accent.color);
+        article.style.setProperty('--rk-accent-rgb', accent.rgb);
         article.innerHTML = `
             <div class="rk-corner rk-corner-tl" aria-hidden="true"></div>
             <div class="rk-corner rk-corner-br" aria-hidden="true"></div>
@@ -282,8 +287,8 @@ function renderProjects() {
 
     const explore = document.createElement('article');
     explore.className = 'rk-card project-card group rk-card-explore';
-    explore.style.setProperty('--rk-accent', '#8f9088');
-    explore.style.setProperty('--rk-accent-rgb', hexToRgb('#8f9088'));
+    explore.style.setProperty('--rk-accent', RK_ACCENTS.neutral.color);
+    explore.style.setProperty('--rk-accent-rgb', RK_ACCENTS.neutral.rgb);
     explore.innerHTML = `
         <div class="rk-corner rk-corner-tl" aria-hidden="true"></div>
         <div class="rk-corner rk-corner-br" aria-hidden="true"></div>
@@ -293,7 +298,7 @@ function renderProjects() {
                 <span class="rk-arch-badge">SOURCE</span>
             </div>
             <div class="rk-title-row">
-                <p class="rk-title">Explore My GitHub<span class="rk-cursor" aria-hidden="true"></span></p>
+                <p class="rk-title">Explore My GitHub</p>
                 <i class="fab fa-github rk-icon rk-icon-fa" aria-hidden="true"></i>
             </div>
             <p class="rk-desc">The rest of it &mdash; research repos, experiments, and coursework.</p>
@@ -516,7 +521,8 @@ function initConsoleGreeting() {
     const body = 'color:#8f9088;font:400 12px ui-monospace,Menlo,monospace';
 
     console.log('%cYou opened devtools.%c That is how I know you are an engineer.', heading, body);
-    console.log('%cType %crk.hire()%c if you want the short version.', body, heading, body);
+    console.log('%cType %crk.hire()%c if you want the short version, or %crk.help()%c for the rest.', body, heading, body, heading, body);
+    console.log('%cThe background is a violin playing the Silksong theme to itself. The control is bottom-right.', body);
 
     window.rk = {
         hire() {
@@ -680,26 +686,86 @@ function initSkillTabs() {
 }
 
 function initExperienceTabs() {
-    const tabs = document.querySelectorAll('.exp-tab');
-    const panels = document.querySelectorAll('.exp-panel');
+    const crest = document.querySelector('#expTabs .crest');
+    const tabs = Array.from(document.querySelectorAll('.exp-tab'));
+    const panels = Array.from(document.querySelectorAll('.exp-panel'));
     if (!tabs.length || !panels.length) return;
 
-    const activeClasses = ['bg-surface-container', 'border-primary/30'];
-    const idleClasses = ['bg-surface-container-highest', 'border-outline-variant/15'];
+    // The tabs are charm sockets on the crest now, not buttons, so the look of
+    // the selected one lives in CSS keyed off aria-selected rather than in
+    // swapped utility classes.
+    const name = document.querySelector('.crest-caption-name');
+    const role = document.querySelector('.crest-caption-role');
+
+    // The caption doubles as a hover preview, so pointing at a charm tells you
+    // what it is before you commit to it. `selected` is what it falls back to.
+    let selected = null;
+    const caption = (tab) => {
+        if (name) name.textContent = tab.dataset.name || '';
+        if (role) role.textContent = tab.dataset.role || '';
+    };
+
+    const select = (tab, { focus = false } = {}) => {
+        const key = tab.dataset.tab;
+
+        tabs.forEach(t => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.setAttribute('tabindex', on ? '0' : '-1');
+        });
+
+        document.querySelectorAll('.crest-spoke').forEach(spoke => {
+            spoke.classList.toggle('is-lit', spoke.dataset.for === key);
+        });
+
+        selected = tab;
+        caption(tab);
+
+        let active = null;
+        panels.forEach(p => {
+            const on = p.id === `exp-${key}`;
+            p.classList.toggle('active', on);
+            p.hidden = !on;
+            if (on) active = p;
+        });
+
+        if (focus) tab.focus();
+
+        // crests.js listens for this to pulse the newly equipped charm.
+        if (active) {
+            document.getElementById('experience')?.dispatchEvent(
+                new CustomEvent('exp:panelchange', { detail: { panel: active, tab } })
+            );
+        }
+    };
 
     tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            const key = tab.dataset.tab;
-            tabs.forEach(t => {
-                const on = t === tab;
-                activeClasses.forEach(c => t.classList.toggle(c, on));
-                idleClasses.forEach(c => t.classList.toggle(c, !on));
-            });
-            panels.forEach(p => {
-                p.classList.toggle('active', p.id === `exp-${key}`);
-            });
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('mouseenter', () => caption(tab));
+        tab.addEventListener('focus', () => caption(tab));
+        tab.addEventListener('mouseleave', () => selected && caption(selected));
+        tab.addEventListener('blur', () => selected && caption(selected));
+        tab.addEventListener('keydown', (event) => {
+            // Roving focus around the ring, plus Enter/Space to equip.
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+            if (step) {
+                event.preventDefault();
+                const i = tabs.indexOf(tab);
+                select(tabs[(i + step + tabs.length) % tabs.length], { focus: true });
+            } else if (event.key === 'Home' || event.key === 'End') {
+                event.preventDefault();
+                select(event.key === 'Home' ? tabs[0] : tabs[tabs.length - 1], { focus: true });
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                select(tab);
+            }
         });
     });
+
+    panels.forEach(p => p.setAttribute('role', 'tabpanel'));
+    if (crest) crest.setAttribute('aria-orientation', 'vertical');
+
+    select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
 }
 
 function initArchiveStaggerReveal() {

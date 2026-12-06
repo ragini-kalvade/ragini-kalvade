@@ -6,11 +6,20 @@
     <meta name="color-scheme" content="light dark" />
     <script>
         (function () {
+            var root = document.documentElement;
             var stored = localStorage.getItem('rk-theme');
             var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             if (stored === 'dark' || (!stored && prefersDark)) {
-                document.documentElement.classList.add('dark');
+                root.classList.add('dark');
             }
+            // Boot screen shows once per browser session. Decided before first paint so a
+            // returning visitor never sees a frame of it. sessionStorage can throw in some
+            // privacy modes -- on throw we fall through and show the screen.
+            var booted = false;
+            try {
+                booted = sessionStorage.getItem('rk-booted') === '1';
+            } catch (e) {}
+            root.classList.add(booted ? 'boot-skip' : 'booting');
         })();
     </script>
     <meta name="description" content="Ragini Kalvade — software engineer working across product engineering and AI systems: user-facing products, RAG pipelines, distributed systems, and applied ML." />
@@ -95,8 +104,8 @@
             --accent-primary: #246259;
             --accent-secondary: #8c5a18;
             --accent-brutal: #246259;
-            --accent-warn: #d97706;
-            --accent-warn-rgb: 217, 119, 6;
+            --accent-warn: #8c5a18;
+            --accent-warn-rgb: 140, 90, 24;
             --accent-danger: #dc2626;
             --border-brutal: 2px;
             --shadow-brutal: 4px 4px 0;
@@ -112,8 +121,10 @@
             --theme-surface-variant: #e3e0d4;
             --theme-on-background: #152422;
             --theme-on-surface: #1f302d;
+            --theme-on-surface-rgb: 31 48 45;
             --theme-on-surface-variant: #4a5551;
             --theme-outline: #565d55;
+            --theme-outline-rgb: 86 93 85;
             --theme-outline-variant: #a3a89d;
             --theme-outline-variant-rgb: 163 168 157;
             --theme-primary: #246259;
@@ -157,12 +168,6 @@
             --theme-chip-text: #4a5551;
             --theme-chip-border: rgba(163, 168, 157, 0.4);
             --theme-project-visual-bg: #eeece2;
-            --theme-rk-card-bg: #fbfaf5;
-            --theme-rk-desc: #565d55;
-            --theme-rk-desc-hover: #4a5551;
-            --theme-rk-arch-text: #5a6159;
-            --theme-rk-arch-border: #c9ccc0;
-            --theme-rk-links-border: #e3e0d4;
             --theme-impact-strip-bg: rgba(238, 236, 226, 0.92);
             --theme-impact-module-bg: rgba(251, 250, 245, 0.96);
             --theme-impact-value: #8c5a18;
@@ -215,15 +220,19 @@
             --art-ctl-btn-on-color: rgba(15, 23, 42, 0.95);
             --art-caption: rgba(100, 116, 139, 0.72);
             --art-footnote: rgba(100, 116, 139, 0.68);
-            --globe-ring-accent: rgba(180, 118, 42, 0.22);
-            --globe-ring-accent-glow: rgba(201, 140, 60, 0.14);
-            --globe-ring-primary: rgba(47, 125, 115, 0.26);
-            --globe-ring-tertiary: rgba(121, 201, 189, 0.22);
-            --globe-ring-tertiary-glow: rgba(223, 240, 236, 0.14);
+            --globe-ring-accent: rgba(143, 95, 44, 0.26);
+            --globe-ring-accent-glow: rgba(169, 112, 44, 0.16);
+            --globe-ring-primary: rgba(138, 90, 43, 0.22);
+            /* Backlight sits above centre so the orb reads as lit from behind, not evenly haloed. */
             --globe-ambient-glow:
-                radial-gradient(circle at 50% 50%, rgba(223, 240, 236, 0.44) 0%, rgba(251, 240, 221, 0.2) 38%, transparent 62%);
+                radial-gradient(circle at 50% 42%, rgba(226, 203, 165, 0.26) 0%, rgba(196, 165, 118, 0.12) 36%, transparent 62%);
             --hero-globe-glow:
-                radial-gradient(circle at 50% 50%, rgba(223, 240, 236, 0.34) 0%, rgba(251, 240, 221, 0.12) 40%, transparent 58%);
+                radial-gradient(circle at 50% 42%, rgba(214, 190, 152, 0.2) 0%, rgba(184, 150, 102, 0.07) 40%, transparent 60%);
+            --stand-fill: #6b4a24;
+            --stand-rim: rgba(255, 243, 220, 0.5);
+            --globe-dust: rgba(110, 76, 36, 0.34);
+            --globe-vignette:
+                radial-gradient(circle at 50% 46%, transparent 34%, rgba(120, 88, 48, 0.2) 64%, rgba(88, 62, 32, 0.42) 100%);
             --hero-tagline-secondary: rgba(74, 85, 81, 0.95);
             --art-tech-focus-nav-bg: rgba(255, 255, 255, 0.72);
 
@@ -238,6 +247,17 @@
             --silk-far: rgba(74, 92, 87, 0.38);
             --silk-shaft: rgba(198, 160, 94, 0.17);
             --silk-dust: rgba(120, 96, 52, 0.55);
+
+            /* Experience crests: line-art sigils, ink on paper. */
+            --crest-line: rgba(31, 48, 45, 0.72);
+            --crest-line-faint: rgba(31, 48, 45, 0.28);
+            --crest-rune-teal: rgba(36, 98, 89, 0.85);
+            --crest-rune-gold: rgba(140, 90, 24, 0.85);
+            --crest-rune-rose: rgba(176, 74, 86, 0.78);
+            --crest-socket-bg: rgba(31, 48, 45, 0.045);
+            --crest-charm-glow: rgba(36, 98, 89, 0.45);
+            --crest-glow: var(--silk-glow);
+
             --theme-section-veil: rgba(244, 242, 234, 0.94);
             --theme-section-veil-alt: rgba(238, 236, 226, 0.95);
         }
@@ -247,8 +267,8 @@
             --accent-primary: #5fb3a8;
             --accent-secondary: #e0a34f;
             --accent-brutal: #5fb3a8;
-            --accent-warn: #f59e0b;
-            --accent-warn-rgb: 245, 158, 11;
+            --accent-warn: #e0a34f;
+            --accent-warn-rgb: 224, 163, 79;
             --accent-danger: #f87171;
 
             --theme-background: #0a1c1f;
@@ -262,8 +282,10 @@
             --theme-surface-variant: #264449;
             --theme-on-background: #e8e2d4;
             --theme-on-surface: #e8e2d4;
+            --theme-on-surface-rgb: 232 226 212;
             --theme-on-surface-variant: #c3bfb2;
             --theme-outline: #8f9088;
+            --theme-outline-rgb: 143 144 136;
             --theme-outline-variant: #444a47;
             --theme-outline-variant-rgb: 68 74 71;
             --theme-primary: #5fb3a8;
@@ -307,12 +329,6 @@
             --theme-chip-text: rgba(195, 191, 178, 0.92);
             --theme-chip-border: rgba(143, 144, 136, 0.28);
             --theme-project-visual-bg: #102629;
-            --theme-rk-card-bg: #0f1f22;
-            --theme-rk-desc: #9a9c90;
-            --theme-rk-desc-hover: #bdbfb1;
-            --theme-rk-arch-text: #8d9490;
-            --theme-rk-arch-border: #2c3634;
-            --theme-rk-links-border: #1f2a28;
             --theme-impact-strip-bg: rgba(16, 38, 41, 0.6);
             --theme-impact-module-bg: rgba(20, 44, 48, 0.65);
             --theme-impact-value: #e0a34f;
@@ -365,13 +381,16 @@
             --art-ctl-btn-on-color: rgba(236, 245, 255, 0.95);
             --art-caption: rgba(198, 198, 205, 0.48);
             --art-footnote: rgba(198, 206, 224, 0.55);
-            --globe-ring-accent: rgba(224, 163, 79, 0.32);
-            --globe-ring-accent-glow: rgba(224, 163, 79, 0.4);
-            --globe-ring-primary: rgba(95, 179, 168, 0.4);
-            --globe-ring-tertiary: rgba(232, 226, 212, 0.3);
-            --globe-ring-tertiary-glow: rgba(232, 226, 212, 0.28);
+            --globe-ring-accent: rgba(192, 140, 76, 0.34);
+            --globe-ring-accent-glow: rgba(217, 160, 91, 0.4);
+            --globe-ring-primary: rgba(176, 129, 70, 0.34);
             --globe-ambient-glow: none;
-            --hero-globe-glow: radial-gradient(circle at 50% 50%, rgba(95, 179, 168, 0.14) 0%, rgba(224, 163, 79, 0.07) 42%, transparent 58%);
+            --hero-globe-glow: radial-gradient(circle at 50% 42%, rgba(168, 118, 56, 0.12) 0%, rgba(140, 101, 54, 0.05) 42%, transparent 60%);
+            --stand-fill: #120d08;
+            --stand-rim: rgba(217, 160, 91, 0.35);
+            --globe-dust: rgba(224, 196, 146, 0.34);
+            --globe-vignette:
+                radial-gradient(circle at 50% 46%, transparent 26%, rgba(10, 7, 4, 0.5) 60%, rgba(5, 3, 2, 0.84) 100%);
             --hero-tagline-secondary: rgba(195, 191, 178, 0.7);
             --art-tech-focus-nav-bg: rgba(2, 9, 22, 0.46);
 
@@ -386,6 +405,17 @@
             --silk-far: rgba(6, 23, 26, 0.88);
             --silk-shaft: rgba(226, 212, 172, 0.075);
             --silk-dust: rgba(238, 226, 198, 0.62);
+
+            /* Experience crests: chalk-white line-art, as in the reference. */
+            --crest-line: rgba(236, 232, 220, 0.80);
+            --crest-line-faint: rgba(236, 232, 220, 0.32);
+            --crest-rune-teal: rgba(121, 201, 189, 0.90);
+            --crest-rune-gold: rgba(224, 163, 79, 0.90);
+            --crest-rune-rose: rgba(226, 136, 148, 0.85);
+            --crest-socket-bg: rgba(236, 232, 220, 0.055);
+            --crest-charm-glow: rgba(121, 201, 189, 0.50);
+            --crest-glow: var(--silk-glow);
+
             --theme-section-veil: rgba(10, 28, 31, 0.80);
             --theme-section-veil-alt: rgba(6, 20, 23, 0.86);
         }
@@ -427,9 +457,8 @@
             z-index: 1;
         }
 
-        /* The harp's one piece of chrome. It stays hidden until the visitor has
-           actually plucked a string, so nobody is offered sound they never
-           asked about. */
+        /* The violin's one piece of chrome. It fades in a few seconds after
+           load, because audio must never start on its own. */
         .silk-sound {
             position: fixed;
             right: 18px;
@@ -442,7 +471,7 @@
             border: 1px solid rgb(var(--theme-primary-rgb) / 0.3);
             border-radius: 2px;
             background-color: var(--theme-section-veil);
-            color: var(--theme-rk-desc);
+            color: var(--theme-on-surface-variant);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
             font-size: 10.5px;
             letter-spacing: 0.06em;
@@ -577,11 +606,11 @@
             background: var(--theme-glass-panel);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            box-shadow: inset 0 1px 0 rgba(224, 163, 79, 0.06);
+            box-shadow: inset 0 1px 0 rgb(var(--theme-tertiary-rgb) / 0.06);
         }
 
         .brutal-border {
-            border: var(--border-brutal) solid rgba(143, 144, 136, 0.35);
+            border: var(--border-brutal) solid rgb(var(--theme-outline-variant-rgb) / 0.35);
         }
 
         .brutal-border-l {
@@ -604,7 +633,7 @@
 
         .hud-frame {
             position: relative;
-            border: var(--border-brutal) solid rgba(143, 144, 136, 0.4);
+            border: var(--border-brutal) solid rgb(var(--theme-outline-variant-rgb) / 0.4);
             transition: border-color 220ms ease, box-shadow 220ms ease;
         }
 
@@ -621,15 +650,15 @@
         .hud-frame::before {
             top: 8px;
             left: 8px;
-            border-top: 2px solid rgba(224, 163, 79, 0.55);
-            border-left: 2px solid rgba(224, 163, 79, 0.55);
+            border-top: 2px solid rgb(var(--theme-tertiary-rgb) / 0.55);
+            border-left: 2px solid rgb(var(--theme-tertiary-rgb) / 0.55);
         }
 
         .hud-frame::after {
             bottom: 8px;
             right: 8px;
-            border-bottom: 2px solid rgba(224, 163, 79, 0.45);
-            border-right: 2px solid rgba(224, 163, 79, 0.45);
+            border-bottom: 2px solid rgb(var(--theme-tertiary-rgb) / 0.45);
+            border-right: 2px solid rgb(var(--theme-tertiary-rgb) / 0.45);
         }
 
         .neon-hover {
@@ -667,7 +696,7 @@
             right: 0;
             top: 0;
             height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(95, 179, 168, 0.85), transparent);
+            background: linear-gradient(90deg, transparent, rgb(var(--theme-primary-rgb) / 0.85), transparent);
             animation: revealScanline 1.1s ease-out forwards;
             pointer-events: none;
         }
@@ -706,8 +735,8 @@
         }
 
         @keyframes revealTrace {
-            0% { box-shadow: inset 0 0 0 0 rgba(95, 179, 168, 0); border-left-color: transparent; }
-            100% { box-shadow: inset 4px 0 12px -4px rgba(95, 179, 168, 0.35); }
+            0% { box-shadow: inset 0 0 0 0 rgb(var(--theme-primary-rgb) / 0); border-left-color: transparent; }
+            100% { box-shadow: inset 4px 0 12px -4px rgb(var(--theme-primary-rgb) / 0.35); }
         }
 
         @keyframes revealFlicker {
@@ -719,9 +748,9 @@
         }
 
         @keyframes revealPulse {
-            0% { box-shadow: 0 0 0 0 rgba(95, 179, 168, 0); }
-            50% { box-shadow: 0 0 24px -4px rgba(95, 179, 168, 0.25); }
-            100% { box-shadow: 0 0 0 0 rgba(95, 179, 168, 0); }
+            0% { box-shadow: 0 0 0 0 rgb(var(--theme-primary-rgb) / 0); }
+            50% { box-shadow: 0 0 24px -4px rgb(var(--theme-primary-rgb) / 0.25); }
+            100% { box-shadow: 0 0 0 0 rgb(var(--theme-primary-rgb) / 0); }
         }
 
         @keyframes transmissionFade {
@@ -731,13 +760,13 @@
         }
 
         .impact-strip--emphasis .impact-value {
-            color: #5fb3a8;
-            text-shadow: 0 0 20px rgba(95, 179, 168, 0.35);
+            color: var(--theme-primary);
+            text-shadow: 0 0 20px rgb(var(--theme-primary-rgb) / 0.35);
             transition: color 0.4s ease, text-shadow 0.4s ease;
         }
 
         .impact-strip--emphasis .impact-module {
-            border-color: rgba(95, 179, 168, 0.35);
+            border-color: rgb(var(--theme-primary-rgb) / 0.35);
         }
 
         #art-gpill:not(.is-live) {
@@ -762,7 +791,7 @@
         }
 
         #contact a.group:hover {
-            box-shadow: 0 0 0 1px rgba(224, 163, 79, 0.12), 0 8px 24px -8px rgba(var(--accent-warn-rgb), 0.25);
+            box-shadow: 0 0 0 1px rgb(var(--theme-tertiary-rgb) / 0.12), 0 8px 24px -8px rgba(var(--accent-warn-rgb), 0.25);
         }
 
         .status-warn-pulse {
@@ -770,8 +799,8 @@
         }
 
         @keyframes statusDotPulse {
-            0%, 100% { background-color: rgba(224, 163, 79, 0.7); }
-            50% { background-color: rgba(var(--accent-warn-rgb), 0.85); }
+            0%, 100% { background-color: rgb(var(--theme-tertiary-rgb) / 0.45); }
+            50% { background-color: rgb(var(--theme-tertiary-rgb) / 0.95); }
         }
 
         .hero-badge-brutal {
@@ -787,7 +816,7 @@
 
         .cta-brutal:hover {
             transform: translateY(-1px);
-            box-shadow: 0 8px 24px -8px rgba(224, 163, 79, 0.45);
+            box-shadow: 0 8px 24px -8px rgb(var(--theme-tertiary-rgb) / 0.45);
         }
 
         .cta-brutal:focus-visible {
@@ -797,7 +826,7 @@
 
         #top-nav.nav-brutal {
             border-bottom-width: 2px;
-            border-bottom-color: rgba(143, 144, 136, 0.35);
+            border-bottom-color: rgb(var(--theme-outline-variant-rgb) / 0.35);
             background: var(--theme-nav-bg);
             box-shadow: 0 12px 32px -12px var(--theme-nav-shadow);
             transition: background-color 0.35s ease, box-shadow 0.35s ease;
@@ -897,6 +926,30 @@
         @media (min-width: 768px) { .skill-panels-wrap { min-height: 12rem; } }
         @media (min-width: 1024px) { .skill-panels-wrap { min-height: 13rem; } }
 
+        /* Ornamental filigree capping the Skills section (quest-journal header). */
+        /* Section seam: the same flourish, reduced to punctuation. */
+        .quest-seam {
+            width: min(100%, 40rem);
+            margin: 0 auto 2.5rem;
+            pointer-events: none;
+            line-height: 0;
+            opacity: 0.6;
+        }
+        @media (max-width: 768px) {
+            .quest-seam { width: 100%; margin-bottom: 1.75rem; opacity: 0.45; }
+        }
+        /* Intrinsic 1400:130 ratio scales the flourish down on narrow screens.
+           `color` is inherited, so it reaches the cloned content inside <use>,
+           where a class selector would not. */
+        .quest-divider-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            color: var(--theme-primary);
+            opacity: .55;
+        }
+
         .skill-stack-icon {
             display: block;
             width: 2rem;
@@ -912,10 +965,310 @@
         .exp-panel { display: none; }
         .exp-panel.active { display: block; animation: fadeIn .4s ease; }
 
+        /* ---- Experience crests ----------------------------------------
+           One crest per panel: the same thorn-and-ring frame every time, with
+           the role's own logo socketed at its centre like an equipped charm.
+           At lg the panel splits -- crest on the left, the role's write-up on
+           the right. Below that it stacks, crest first and centred. */
+        /* ---- The crest menu -------------------------------------------
+           One crest for the whole section, standing in for the old tab rail.
+           Four charm sockets ride the inner ring, one per role; picking one
+           equips it and swaps the write-up beside the crest. */
+        .crest-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .crest {
+            width: 100%;
+            max-width: 340px;
+            height: auto;
+            overflow: visible;
+            color: var(--crest-line);
+        }
+
+        .crest-caption {
+            text-align: center;
+            line-height: 1.35;
+            min-height: 2.6em;   /* holds its space as the name changes */
+        }
+        .crest-caption-name {
+            display: block;
+            font-weight: 600;
+            color: var(--theme-on-surface);
+        }
+        .crest-caption-role {
+            display: block;
+            font-size: 10px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--theme-outline);
+        }
+
+        /* A crest does not look like a menu on its own, so say so: a prompt
+           above it, a name beside every charm, and visible hover feedback. */
+        .crest-prompt {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: 10px;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: var(--theme-outline);
+        }
+        .crest-prompt-mark { color: var(--theme-tertiary); }
+        .crest-prompt-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.35em;
+            height: 1.35em;
+            border: 1px solid var(--theme-outline-variant);
+            border-radius: 999px;
+            font-size: 9px;
+            letter-spacing: 0;
+            color: var(--theme-on-surface-variant);
+        }
+
+        .crest-socket-label {
+            font-family: "JetBrains Mono", ui-monospace, monospace;
+            font-size: 9px;
+            letter-spacing: .14em;
+            fill: var(--theme-outline);
+            stroke: none;
+            transition: fill 260ms ease;
+        }
+        .crest-socket[aria-selected="true"] .crest-socket-label {
+            fill: var(--theme-tertiary);
+            font-weight: 600;
+        }
+
+        /* Only the sockets are interactive; the frame is scenery. */
+        .crest-socket {
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: opacity 320ms ease, transform 260ms cubic-bezier(.2, 1, .3, 1);
+        }
+        .crest-socket:hover,
+        .crest-socket:focus-visible { transform: scale(1.07); }
+        .crest-hit { fill: transparent; }
+        .crest-socket:focus { outline: none; }
+        .crest-socket:focus-visible .crest-socket-rim {
+            stroke: var(--crest-rune-gold);
+            stroke-width: 2.4;
+        }
+
+        .crest-socket-rim { stroke: var(--crest-line); }
+        .crest-socket-bg { fill: var(--crest-socket-bg); stroke: none; }
+
+        /* Unequipped charms sit back, but not so far that they read as
+           disabled -- they are the other choices, and should look available. */
+        .crest-socket { opacity: .72; }
+        .crest-socket:hover,
+        .crest-socket:focus-visible { opacity: 1; }
+        .crest-socket[aria-selected="true"] { opacity: 1; }
+
+        /* Every charm carries an ember, so all four read as live choices and
+           not just the one that happens to be equipped. They breathe cool and
+           out of phase; the equipped charm breathes gold, brighter and wider,
+           which is what keeps the selection obvious.
+
+           This is one animated `filter` per rim rather than a static filter
+           plus an animation: a running animation wins the property outright,
+           so the two cannot be layered -- the selected state has to be another
+           set of keyframes, not a declaration the animation would clobber. */
+        .crest.is-drawn .crest-socket-rim {
+            animation: crestCharmGlow 5s ease-in-out infinite;
+        }
+        .crest-socket:nth-of-type(2) .crest-socket-rim { animation-delay: -1.25s; }
+        .crest-socket:nth-of-type(3) .crest-socket-rim { animation-delay: -2.5s; }
+        .crest-socket:nth-of-type(4) .crest-socket-rim { animation-delay: -3.75s; }
+
+        @keyframes crestCharmGlow {
+            0%, 100% { filter: drop-shadow(0 0 1px transparent); }
+            50%      { filter: drop-shadow(0 0 5px var(--crest-charm-glow)); }
+        }
+
+        .crest-socket[aria-selected="true"] .crest-socket-rim {
+            stroke: var(--crest-rune-gold);
+            stroke-width: 2.2;
+            animation-name: crestCharmGlowLit;
+        }
+        @keyframes crestCharmGlowLit {
+            0%, 100% { filter: drop-shadow(0 0 4px var(--crest-glow)); }
+            50%      { filter: drop-shadow(0 0 13px var(--crest-glow)); }
+        }
+
+        /* Hovering lifts the ember with the charm. */
+        .crest-socket:hover .crest-socket-rim,
+        .crest-socket:focus-visible .crest-socket-rim {
+            animation-name: crestCharmGlowLit;
+            animation-duration: 2.4s;
+        }
+
+        /* The charm you just picked flares once as it seats. Declared last so
+           it beats both glow rules while it runs. */
+        .crest-socket.is-equipping .crest-socket-rim {
+            animation: crestEquip 620ms cubic-bezier(.2, .9, .3, 1);
+        }
+        @keyframes crestEquip {
+            0%   { stroke-width: 1.6; filter: none; }
+            45%  { stroke-width: 3.4; filter: drop-shadow(0 0 14px var(--crest-glow)); }
+            100% { stroke-width: 2.2; filter: drop-shadow(0 0 6px var(--crest-glow)); }
+        }
+
+        /* The line to the equipped charm runs hot: gold, and breathing, so it
+           reads as a conduit carrying something out to the charm rather than
+           as a static rule. */
+        .crest-spoke { opacity: .3; transition: opacity 320ms ease; }
+        .crest-spoke.is-lit { opacity: 1; }
+        .crest-spoke.is-lit path {
+            stroke: var(--crest-rune-gold);
+            stroke-width: 2;
+            animation: crestSpokePulse 2.6s ease-in-out infinite;
+        }
+        @keyframes crestSpokePulse {
+            0%, 100% { filter: drop-shadow(0 0 3px var(--crest-glow)); }
+            50%      { filter: drop-shadow(0 0 10px var(--crest-glow)); }
+        }
+
+        /* A bright arc laps the socket ring, passing through every charm in
+           turn, which ties the four options together as one circuit.
+
+           It needs its own dash rule: the draw-on sets `stroke-dasharray: 1`
+           on every path in the crest, which would swallow the gap this
+           segment is made of. `.crest .crest-circuit` outranks `.crest path`,
+           so the segment survives. */
+        .crest .crest-circuit {
+            fill: none;
+            stroke: var(--crest-rune-gold);
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-dasharray: .14 .86;  /* pathLength="1", so a seventh is lit */
+            stroke-dashoffset: 0;
+            opacity: 0;
+            transition: opacity 600ms ease 900ms;
+            filter: drop-shadow(0 0 7px var(--crest-glow));
+            pointer-events: none;
+        }
+        .crest.is-drawn .crest-circuit {
+            opacity: .95;
+            animation: crestCircuit 7s linear infinite;
+        }
+        @keyframes crestCircuit {
+            from { stroke-dashoffset: 1; }
+            to   { stroke-dashoffset: 0; }
+        }
+
+        /* The filter lives in a zero-size SVG; only its definition is wanted. */
+        .crest-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+        .crest-ink { flood-color: var(--crest-line); flood-opacity: 1; }
+
+        .crest path {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .crest-line   { stroke: var(--crest-line); }
+        .crest-faint  { stroke: var(--crest-line-faint); }
+        .crest-teal   { stroke: var(--crest-rune-teal); }
+        .crest-gold   { stroke: var(--crest-rune-gold); }
+        .crest-rose   { stroke: var(--crest-rune-rose); }
+
+        /* Draw-on. Every stroked path declares pathLength="1", so one dash
+           length covers the whole path whatever its real geometry. The crest
+           assembles outward: thorns, ring, spokes, core, runes, then charms. */
+        .crest path {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+        }
+        .crest.is-drawn path {
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 900ms cubic-bezier(.33, .9, .4, 1);
+        }
+        .crest.is-drawn .crest-wings   path { transition-delay: 0ms; }
+        .crest.is-drawn .crest-ring    path { transition-delay: 120ms; }
+        .crest.is-drawn .crest-spokes  path { transition-delay: 220ms; }
+        .crest.is-drawn .crest-core    path { transition-delay: 300ms; }
+        .crest.is-drawn .crest-runes   path { transition-delay: 400ms; }
+        .crest.is-drawn .crest-sockets path { transition-delay: 500ms; }
+
+        /* The charms seat themselves once their sockets have drawn. No scale
+           here: the sockets sit at four different points, so a single
+           transform-origin would fling three of them across the crest. */
+        .crest-socket-bg,
+        .crest-logo { opacity: 0; }
+        .crest.is-drawn .crest-socket-bg,
+        .crest.is-drawn .crest-logo {
+            opacity: 1;
+            transition: opacity 460ms ease 760ms;
+        }
+
+        /* The thorns keep a slow ember in them. */
+        .crest.is-drawn .crest-wings {
+            animation: crestThorns 6.5s ease-in-out infinite;
+        }
+        @keyframes crestThorns {
+            0%, 100% { filter: none; }
+            50%      { filter: drop-shadow(0 0 6px var(--crest-glow)); }
+        }
+
+        /* Idle breathe on the runes, the two rings on opposite phases. */
+        .crest.is-drawn .crest-rune {
+            animation: crestBreathe 5.5s ease-in-out infinite;
+        }
+        .crest.is-drawn .crest-rune-2 { animation-delay: -2.75s; }
+
+        @keyframes crestBreathe {
+            0%, 100% { opacity: .55; filter: none; }
+            50%      { opacity: 1; filter: drop-shadow(0 0 5px var(--crest-glow)); }
+        }
+
+        /* Parallax target. crests.js writes --crest-px/--crest-py on the
+           <svg>; each ring scales them by its own depth. The transition sits
+           on the ring itself, since that is the element being transformed. */
+        .crest-rune { transition: transform 400ms cubic-bezier(.22, 1, .36, 1); }
+        .crest-depth-far {
+            transform: translate(calc(var(--crest-px, 0px) * 1), calc(var(--crest-py, 0px) * 1));
+        }
+        .crest-depth-near {
+            transform: translate(calc(var(--crest-px, 0px) * .38), calc(var(--crest-py, 0px) * .38));
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .crest path { stroke-dashoffset: 0; }
+            .crest.is-drawn path { transition: none; }
+            .crest.is-drawn .crest-rune,
+            .crest.is-drawn .crest-wings,
+            .crest.is-drawn .crest-socket-rim,
+            .crest-spoke.is-lit path,
+            .crest.is-drawn .crest-circuit,
+            .crest-socket.is-equipping .crest-socket-rim { animation: none; }
+            .crest-spoke.is-lit path { filter: drop-shadow(0 0 5px var(--crest-glow)); }
+            /* A lap of light is the whole point of the circuit, so with motion
+               off it is the arc that goes rather than the ring it rides. */
+            .crest .crest-circuit { display: none; }
+            .crest-socket[aria-selected="true"] .crest-socket-rim {
+                filter: drop-shadow(0 0 6px var(--crest-glow));
+            }
+            .crest-socket { transition: none; }
+            .crest-socket:hover,
+            .crest-socket:focus-visible { transform: none; }
+            .crest.is-drawn .crest-rune { opacity: .85; }
+            .crest-rune { transition: none; transform: none; }
+            .crest-socket-bg, .crest-logo { opacity: 1; }
+            .crest.is-drawn .crest-socket-bg,
+            .crest.is-drawn .crest-logo { transition: none; }
+        }
+
         .nav-link.active {
             color: var(--accent-primary);
             border-bottom-color: var(--accent-primary);
-            box-shadow: 0 3px 0 -1px rgba(224, 163, 79, 0.35);
+            box-shadow: 0 3px 0 -1px rgb(var(--theme-tertiary-rgb) / 0.35);
         }
 
         a:focus-visible,
@@ -925,22 +1278,22 @@
         }
 
         .impact-strip {
-            border-top: 1px solid rgba(143, 144, 136, 0.15);
-            border-bottom: 1px solid rgba(143, 144, 136, 0.15);
+            border-top: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.15);
+            border-bottom: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.15);
             background: var(--theme-impact-strip-bg);
         }
 
         .impact-module {
             padding: 1rem 1.25rem;
-            border: 1px solid rgba(143, 144, 136, 0.2);
+            border: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.2);
             border-radius: 0.25rem;
             background: var(--theme-impact-module-bg);
             transition: border-color 200ms ease, box-shadow 200ms ease, background-color 0.35s ease;
         }
 
         .impact-module:hover {
-            border-color: rgba(224, 163, 79, 0.45);
-            box-shadow: 0 0 0 1px rgba(224, 163, 79, 0.12);
+            border-color: rgb(var(--theme-tertiary-rgb) / 0.45);
+            box-shadow: 0 0 0 1px rgb(var(--theme-tertiary-rgb) / 0.12);
         }
 
         .impact-module .impact-value {
@@ -991,7 +1344,7 @@
 
         .project-visual-node {
             fill: var(--theme-visual-node-fill);
-            stroke: rgba(224, 163, 79, 0.55);
+            stroke: rgb(var(--theme-tertiary-rgb) / 0.55);
             stroke-width: 1;
         }
 
@@ -1002,7 +1355,7 @@
         }
 
         .project-visual-edge {
-            stroke: rgba(224, 163, 79, 0.5);
+            stroke: rgb(var(--theme-tertiary-rgb) / 0.5);
             stroke-width: 1.2;
         }
 
@@ -1023,7 +1376,7 @@
             letter-spacing: 0.06em;
             text-transform: uppercase;
             color: var(--theme-visual-caption);
-            border-top: 1px solid rgba(143, 144, 136, 0.15);
+            border-top: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.15);
         }
 
         #projects.projects-atmosphere {
@@ -1036,8 +1389,8 @@
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(circle at 20% 15%, rgba(224, 163, 79, 0.05), transparent 42%),
-                radial-gradient(circle at 85% 75%, rgba(224, 163, 79, 0.04), transparent 40%);
+                radial-gradient(circle at 20% 15%, rgb(var(--theme-tertiary-rgb) / 0.05), transparent 42%),
+                radial-gradient(circle at 85% 75%, rgb(var(--theme-tertiary-rgb) / 0.04), transparent 40%);
             pointer-events: none;
         }
 
@@ -1048,35 +1401,8 @@
 
         .archive-grid {
             align-items: stretch;
-            gap: 0.75rem;
         }
 
-        @keyframes rkScanline {
-            0% { transform: translateY(-100%); }
-            100% { transform: translateY(400%); }
-        }
-        @keyframes rkBorderPulse {
-            0%, 100% { border-color: rgba(var(--rk-accent-rgb), 0.25); }
-            50% { border-color: rgba(var(--rk-accent-rgb), 0.7); }
-        }
-        @keyframes rkFlicker {
-            0%, 100% { opacity: 1; }
-            92% { opacity: 1; }
-            93% { opacity: 0.4; }
-            94% { opacity: 1; }
-            96% { opacity: 0.7; }
-            97% { opacity: 1; }
-        }
-        @keyframes rkBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-        @keyframes rkGlitchShift {
-            0%, 90%, 100% { clip-path: none; transform: none; }
-            91% { clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); transform: translateX(-3px); }
-            93% { clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); transform: translateX(3px); }
-            95% { clip-path: none; transform: none; }
-        }
         @keyframes rkContentIn {
             from {
                 opacity: 0;
@@ -1108,12 +1434,12 @@
         }
 
         .rk-card.project-card {
-            --rk-accent: #5fb3a8;
-            --rk-accent-rgb: 95, 179, 168;
-            background: var(--theme-rk-card-bg);
-            border: 1px solid rgba(var(--rk-accent-rgb), 0.2);
-            border-radius: 6px;
-            padding: 14px;
+            --rk-accent: var(--theme-primary);
+            --rk-accent-rgb: var(--theme-primary-rgb);
+            background: var(--theme-surface-container);
+            border: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.15);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
             position: relative;
             overflow: hidden;
             cursor: default;
@@ -1121,7 +1447,6 @@
             height: 100%;
             display: flex;
             flex-direction: column;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
             transition:
                 transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 0.3s ease,
@@ -1130,26 +1455,11 @@
         }
 
         .rk-card.project-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(var(--rk-accent-rgb), 0.55);
+            transform: translateY(-3px);
+            border-color: rgb(var(--rk-accent-rgb) / 0.4);
             box-shadow:
-                0 16px 40px -14px rgba(var(--rk-accent-rgb), 0.38),
-                0 0 0 1px rgba(var(--rk-accent-rgb), 0.12),
-                inset 0 1px 0 rgba(var(--rk-accent-rgb), 0.08);
-            animation: rkBorderPulse 2s ease-in-out infinite;
-        }
-
-        .rk-card.project-card::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: linear-gradient(to bottom, transparent, rgba(var(--rk-accent-rgb), 0.04), transparent);
-            pointer-events: none;
-            animation: rkScanline 3s linear infinite;
-            z-index: 0;
-            transition: background 0.3s ease;
+                0 16px 40px -18px rgb(var(--rk-accent-rgb) / 0.3),
+                0 0 0 1px rgb(var(--rk-accent-rgb) / 0.1);
         }
 
         .rk-card.project-card::after {
@@ -1167,14 +1477,8 @@
             pointer-events: none;
         }
 
-        .rk-card.project-card:hover::before {
-            animation-duration: 1.35s;
-            background: linear-gradient(to bottom, transparent, rgba(var(--rk-accent-rgb), 0.1), transparent);
-        }
-
         .rk-card.project-card:hover .rk-title {
-            animation: rkGlitchShift 4s ease-in-out infinite;
-            text-shadow: 0 0 12px rgba(var(--rk-accent-rgb), 0.35);
+            color: var(--rk-accent);
         }
 
         .archive-reveal-item.rk-card.project-card {
@@ -1218,47 +1522,50 @@
         /* Chitin notches rather than square brackets. */
         .rk-corner {
             position: absolute;
-            width: 13px;
-            height: 13px;
+            width: 12px;
+            height: 12px;
             z-index: 2;
-            background: rgba(var(--rk-accent-rgb), 0.45);
-            border: 0;
-            transition: width 0.28s ease, height 0.28s ease, background-color 0.28s ease;
+            background: none;
+            transition: width 0.28s ease, height 0.28s ease, border-color 0.28s ease;
         }
 
         .rk-card.project-card:hover .rk-corner {
-            width: 17px;
-            height: 17px;
-            background: rgba(var(--rk-accent-rgb), 0.8);
+            width: 16px;
+            height: 16px;
+            border-color: rgb(var(--rk-accent-rgb) / 0.85);
         }
 
         .rk-corner-tl {
-            top: 4px;
-            left: 4px;
-            clip-path: polygon(0 0, 100% 0, 0 100%);
+            top: 7px;
+            left: 7px;
+            border-top: 2px solid rgb(var(--rk-accent-rgb) / 0.5);
+            border-left: 2px solid rgb(var(--rk-accent-rgb) / 0.5);
         }
 
         .rk-corner-br {
-            bottom: 4px;
-            right: 4px;
-            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+            bottom: 7px;
+            right: 7px;
+            border-bottom: 2px solid rgb(var(--rk-accent-rgb) / 0.4);
+            border-right: 2px solid rgb(var(--rk-accent-rgb) / 0.4);
         }
 
         .rk-node-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 1rem;
             gap: 0.5rem;
         }
 
         .rk-node-id {
-            font-size: 9px;
-            letter-spacing: 0.1em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             color: var(--rk-accent);
-            border: 1px solid rgba(var(--rk-accent-rgb), 0.35);
-            padding: 2px 7px;
-            border-radius: 3px;
+            border: var(--border-brutal) solid rgb(var(--rk-accent-rgb) / 0.35);
+            padding: 0.2rem 0.45rem;
+            border-radius: 0.125rem;
             white-space: nowrap;
         }
 
@@ -1266,31 +1573,23 @@
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 10px;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
         }
 
         .rk-title {
-            font-size: 13px;
-            font-weight: 500;
-            line-height: 1.3;
+            font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0.005em;
             margin: 0;
-            color: var(--rk-accent);
-            animation: rkFlicker 8s ease-in-out infinite;
-        }
-
-        .rk-cursor {
-            display: inline-block;
-            width: 6px;
-            height: 11px;
-            background: currentColor;
-            margin-left: 2px;
-            vertical-align: middle;
-            animation: rkBlink 1s step-end infinite;
+            color: var(--theme-on-surface);
+            transition: color 0.28s ease;
         }
 
         .rk-icon {
-            font-size: 16px;
+            font-size: 20px;
             flex-shrink: 0;
             margin-top: 1px;
             color: var(--rk-accent);
@@ -1299,25 +1598,26 @@
 
         .rk-card.project-card:hover .rk-icon {
             transform: scale(1.14) rotate(-8deg);
-            filter: drop-shadow(0 0 8px rgba(var(--rk-accent-rgb), 0.45));
+            filter: drop-shadow(0 0 8px rgb(var(--rk-accent-rgb) / 0.45));
         }
 
         .rk-icon-fa {
-            font-size: 15px;
+            font-size: 18px;
             line-height: 1;
         }
 
         .rk-desc {
-            font-size: 10px;
-            color: var(--theme-rk-desc);
-            line-height: 1.6;
-            margin: 0 0 14px;
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: var(--theme-on-surface-variant);
+            line-height: 1.65;
+            margin: 0 0 1.25rem;
             flex: 1;
             transition: color 0.28s ease;
         }
 
         .rk-card.project-card:hover .rk-desc {
-            color: var(--theme-rk-desc-hover);
+            color: var(--theme-on-surface);
         }
 
         .rk-footer {
@@ -1328,28 +1628,31 @@
 
         /* One honest line per project, where the fake telemetry badge used to be. */
         .rk-note {
-            font-size: 11.5px;
+            font-size: 0.82rem;
             line-height: 1.5;
             font-style: italic;
-            color: var(--theme-rk-arch-text);
+            color: var(--theme-outline);
             margin: 0;
-            padding-left: 9px;
-            border-left: 2px solid rgba(var(--rk-accent-rgb), 0.45);
+            padding-left: 0.75rem;
+            border-left: 4px solid rgb(var(--rk-accent-rgb) / 0.45);
             transition: color 0.28s ease, border-left-color 0.28s ease;
         }
 
         .rk-card.project-card:hover .rk-note {
-            color: var(--theme-rk-desc-hover);
+            color: var(--theme-on-surface-variant);
             border-left-color: var(--rk-accent);
         }
 
         .rk-arch-badge {
-            font-size: 8px;
-            letter-spacing: 0.1em;
-            color: var(--theme-rk-arch-text);
-            border: 1px solid var(--theme-rk-arch-border);
-            padding: 2px 7px;
-            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--theme-chip-text);
+            background: var(--theme-chip-bg);
+            border: var(--border-brutal) solid var(--theme-chip-border);
+            padding: 0.2rem 0.45rem;
+            border-radius: 0.125rem;
         }
 
         .rk-links {
@@ -1358,13 +1661,15 @@
             flex-wrap: wrap;
             margin-top: 10px;
             padding-top: 10px;
-            border-top: 1px solid var(--theme-rk-links-border);
+            border-top: 1px solid rgb(var(--theme-outline-variant-rgb) / 0.15);
             transition: border-top-color 0.28s ease;
         }
 
         .rk-link {
-            font-size: 9px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 11px;
             letter-spacing: 0.08em;
+            text-transform: uppercase;
             color: var(--rk-accent);
             text-decoration: none;
             opacity: 0.7;
@@ -1397,7 +1702,7 @@
         }
 
         .rk-card.project-card:hover .rk-links {
-            border-top-color: rgba(var(--rk-accent-rgb), 0.22);
+            border-top-color: rgb(var(--rk-accent-rgb) / 0.22);
         }
 
         .rk-card-explore .rk-icon-fa {
@@ -1431,6 +1736,9 @@
             opacity: 0.75;
             clip-path: polygon(0 0, 22% 0, 100% 50%, 22% 100%, 0 100%, 10% 50%);
         }
+
+        /* Centred headers (Contact) need the needle centred with them. */
+        .needle-rule--center { margin-left: auto; margin-right: auto; }
 
         /* The thesis of the whole site, no longer hiding at 0.8rem. */
         .hero-thesis {
@@ -1503,7 +1811,7 @@
             box-shadow:
                 0 0 22px -14px var(--globe-ring-accent-glow),
                 0 0 36px -24px var(--globe-ring-primary),
-                inset 0 0 14px -14px rgba(95, 179, 168, 0.16);
+                inset 0 0 14px -14px rgb(var(--theme-primary-rgb) / 0.16);
             transition: border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
@@ -1511,29 +1819,118 @@
             box-shadow:
                 0 0 18px -16px var(--globe-ring-accent-glow),
                 0 0 28px -26px var(--globe-ring-primary),
-                inset 0 0 12px -16px rgba(186, 230, 253, 0.1);
-        }
-
-        html:not(.dark) .globe-hud-ring--inner {
-            box-shadow:
-                0 0 16px -18px var(--globe-ring-tertiary-glow),
-                0 0 24px -28px var(--globe-ring-accent-glow);
+                inset 0 0 12px -16px rgb(var(--theme-primary-rgb) / 0.1);
         }
 
         .globe-hud-ring--mid {
             width: 96%;
             height: 96%;
             border-color: var(--globe-ring-primary);
-            border-width: 2px;
-            animation: globeHudSpin 32s linear infinite reverse;
+            border-width: 1px;
+            opacity: 0.34;
+            animation: globeHudSpin 90s linear infinite reverse;
         }
 
-        .globe-hud-ring--inner {
-            width: 84%;
-            height: 84%;
-            border-color: var(--globe-ring-tertiary);
-            border-width: 1px;
-            box-shadow: 0 0 20px -16px var(--globe-ring-tertiary-glow);
+        /* The ornate stand: a silhouette behind the orb, as in the reference. */
+        .globe-stand {
+            position: absolute;
+            /* Wider than the wrap: the orb fills ~86% of it, so the hook needs room to
+               clear the sphere's silhouette instead of hiding behind the opaque canvas. */
+            inset: -18% -20%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        /* Tapered tendril drawn as overlapping round-capped strokes -- SVG has no taper. */
+        .globe-stand__line {
+            fill: none;
+            stroke: var(--stand-fill);
+            stroke-linecap: round;
+            transition: stroke 0.35s ease;
+        }
+
+        .globe-stand__solid {
+            fill: var(--stand-fill);
+            transition: fill 0.35s ease;
+        }
+
+        .globe-stand__rim {
+            fill: none;
+            stroke: var(--stand-rim);
+            stroke-width: 0.9;
+            stroke-linecap: round;
+            transition: stroke 0.35s ease;
+        }
+
+        /* Dust motes drifting up through the backlight. */
+        .globe-dust {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+
+        .globe-dust span {
+            position: absolute;
+            inset: -20% 0 0;
+            display: block;
+            background-repeat: repeat;
+            will-change: transform, opacity;
+        }
+
+        .globe-dust span:nth-child(1) {
+            background-image:
+                radial-gradient(circle, var(--globe-dust) 0.9px, transparent 1.2px),
+                radial-gradient(circle, var(--globe-dust) 0.7px, transparent 1px);
+            background-size: 150px 190px, 210px 240px;
+            background-position: 0 0, 70px 110px;
+            opacity: 0.5;
+            animation: dustDrift 34s linear infinite;
+        }
+
+        .globe-dust span:nth-child(2) {
+            background-image: radial-gradient(circle, var(--globe-dust) 1.3px, transparent 1.8px);
+            background-size: 260px 300px;
+            background-position: 40px 20px;
+            opacity: 0.34;
+            animation: dustDrift 52s linear infinite, dustFlicker 9s ease-in-out infinite;
+        }
+
+        .globe-dust span:nth-child(3) {
+            background-image: radial-gradient(circle, var(--globe-dust) 0.6px, transparent 0.9px);
+            background-size: 110px 150px;
+            background-position: 20px 60px;
+            opacity: 0.28;
+            animation: dustDrift 24s linear infinite reverse, dustFlicker 6s ease-in-out infinite;
+        }
+
+        @keyframes dustDrift {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(-18px, -24%, 0); }
+        }
+
+        @keyframes dustFlicker {
+            0%, 100% { opacity: 0.32; }
+            50% { opacity: 0.1; }
+        }
+
+        /* Warm vignette over the canvas, under the labels so text stays readable. */
+        .globe-vignette {
+            position: absolute;
+            inset: -2%;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 50%;
+            background: var(--globe-vignette);
+            transition: background 0.35s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .globe-dust span { animation: none; }
+            .globe-hud-ring--mid { animation: none; }
         }
 
         @keyframes globeHudSpin {
@@ -1553,7 +1950,6 @@
             .rk-card.project-card::before,
             .rk-card.project-card::after,
             .rk-card.project-card .rk-title,
-            .rk-cursor,
             .archive-reveal-item.rk-card.project-card,
             .archive-reveal-item.rk-card.project-card.archive-reveal-visible,
             .archive-reveal-item.archive-reveal-visible .rk-card-inner > *,
@@ -1597,7 +1993,7 @@
         }
 
         .art-tech-section {
-            --art-accent: #5fb3a8;
+            --art-accent: var(--theme-primary);
             --art-accent-rgb: 95, 179, 168;
             --art-accent-alt: #e8e2d4;
             background: var(--art-section-bg);
@@ -1691,8 +2087,8 @@
             inset: -28px;
             border-radius: 1.8rem;
             background:
-                radial-gradient(circle at 28% 30%, rgba(95, 179, 168, 0.14), transparent 58%),
-                radial-gradient(circle at 74% 70%, rgba(232, 226, 212, 0.1), transparent 62%);
+                radial-gradient(circle at 28% 30%, rgb(var(--theme-primary-rgb) / 0.14), transparent 58%),
+                radial-gradient(circle at 74% 70%, rgb(var(--theme-on-surface-rgb) / 0.1), transparent 62%);
             pointer-events: none;
             z-index: -1;
         }
@@ -1700,7 +2096,7 @@
         .art-stage-wrap:hover,
         .art-stage-wrap:focus-within {
             transform: translateY(-1px) scale(1.003);
-            box-shadow: 0 30px 68px -44px rgba(95, 179, 168, 0.62), 0 26px 52px -40px rgba(232, 226, 212, 0.36);
+            box-shadow: 0 30px 68px -44px rgb(var(--theme-primary-rgb) / 0.62), 0 26px 52px -40px rgb(var(--theme-on-surface-rgb) / 0.36);
             filter: saturate(1.04);
         }
 
@@ -1720,7 +2116,7 @@
             content: "";
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 45%, rgba(95, 179, 168, 0.2), rgba(232, 226, 212, 0.08), rgba(3, 6, 15, 0));
+            background: radial-gradient(circle at 50% 45%, rgb(var(--theme-primary-rgb) / 0.2), rgb(var(--theme-on-surface-rgb) / 0.08), rgba(3, 6, 15, 0));
             animation: artBloom 1.4s ease-out forwards;
             pointer-events: none;
             z-index: 9;
@@ -1898,7 +2294,7 @@
         }
 
         .art-mode-btn.is-active {
-            background: linear-gradient(145deg, rgba(var(--art-accent-rgb), 0.2), rgba(232, 226, 212, 0.1));
+            background: linear-gradient(145deg, rgba(var(--art-accent-rgb), 0.2), rgb(var(--theme-on-surface-rgb) / 0.1));
             color: var(--art-mode-btn-active-color);
             font-weight: 500;
             box-shadow: inset 0 0 0 1px rgba(var(--art-accent-rgb), 0.35), 0 0 22px -12px rgba(var(--art-accent-rgb), 0.78);
@@ -1966,7 +2362,7 @@
         html:not(.dark) .art-tech-section[data-art-theme="mycelium"] { --art-accent: #8c5a18; --art-accent-rgb: 140, 90, 24; --art-accent-alt: #65a30d; }
         html:not(.dark) .art-tech-section[data-art-theme="fracture"] { --art-accent: #d97706; --art-accent-rgb: 217, 119, 6; --art-accent-alt: #dc2626; }
 
-        .art-tech-section[data-art-theme="constellation"] { --art-accent: #5fb3a8; --art-accent-rgb: 95, 179, 168; --art-accent-alt: #e8e2d4; }
+        .art-tech-section[data-art-theme="constellation"] { --art-accent: var(--theme-primary); --art-accent-rgb: 95, 179, 168; --art-accent-alt: #e8e2d4; }
         .art-tech-section[data-art-theme="mycelium"] { --art-accent: #6ee7b7; --art-accent-rgb: 110, 231, 183; --art-accent-alt: #a3e635; }
         .art-tech-section[data-art-theme="fracture"] { --art-accent: #f59e0b; --art-accent-rgb: 245, 158, 11; --art-accent-alt: #f87171; }
 
@@ -1978,18 +2374,241 @@
         }
 
         html:not(.dark) .rk-card.project-card {
-            --rk-accent: #7c3aed;
-            --rk-accent-rgb: 124, 58, 237;
             box-shadow: 0 1px 3px rgba(21, 36, 34, 0.06);
         }
 
-        html:not(.dark) .impact-strip--emphasis .impact-value {
-            color: #246259;
-            text-shadow: 0 0 20px rgba(36, 98, 89, 0.2);
+        /* ====================================================================
+           TITLE SCREEN -- a quiet gothic title card: the Cinzel wordmark between
+           two of the site's own filigree ornaments, drifting motes, and a single
+           Start Game. Pre-paint classes come from the head bootstrap: html.booting
+           locks scroll, html.boot-skip kills it outright for a returning visitor.
+           Follows the site's light/dark theme rather than forcing black.
+           ==================================================================== */
+        html.booting,
+        html.booting body { overflow: hidden; }
+
+        html.boot-skip #boot-screen { display: none !important; }
+
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            /* above silk (0), main/footer (1) and the nav (z-50) */
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow: hidden;
+            background-color: var(--theme-background);
+            /* a pool of light under the wordmark, corners falling away */
+            background-image:
+                radial-gradient(ellipse 70% 52% at 50% 44%, var(--theme-hero-gradient) 0%, transparent 72%),
+                radial-gradient(ellipse 90% 70% at 50% 46%, transparent 42%, var(--silk-near) 100%);
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0);
+            transition: opacity 560ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                        transform 560ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                        filter 560ms cubic-bezier(0.22, 0.61, 0.36, 1);
         }
+
+        #boot-screen.is-done {
+            opacity: 0;
+            transform: scale(1.04);
+            filter: blur(3px);
+            pointer-events: none;
+        }
+
+        /* Drifting motes. silk.js is deferred and not painting yet while this is up,
+           so the title screen carries its own motion -- CSS only, no canvas. */
+        .boot-petals {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .boot-petals i {
+            position: absolute;
+            top: -8vh;
+            left: var(--x, 50%);
+            width: 7px;
+            height: 11px;
+            border-radius: 60% 40% 55% 45%;
+            background: var(--silk-thread);
+            box-shadow: 0 0 9px var(--silk-glow);
+            opacity: 0;
+            animation: boot-drift var(--d, 20s) linear var(--delay, 0s) infinite;
+        }
+
+        @keyframes boot-drift {
+            0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+            12%  { opacity: 0.75; }
+            82%  { opacity: 0.55; }
+            100% { transform: translate3d(var(--sway, 60px), 118vh, 0) rotate(var(--r, 220deg)); opacity: 0; }
+        }
+
+        .boot-panel {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+        }
+
+        .boot-filigree {
+            display: block;
+            width: 62%;
+            max-width: 420px;
+            margin: 0 auto;
+            color: var(--accent-secondary);
+            fill: currentColor;
+            opacity: 0.75;
+        }
+
+        /* tighter crest above, wider flourish below -- the reference's proportions */
+        .boot-filigree-top { width: 46%; max-width: 300px; }
+
+        .boot-filigree-bottom { transform: scaleY(-1); }
+
+        .boot-title {
+            margin: 14px 0 10px;
+            text-transform: uppercase;
+            color: var(--theme-on-background);
+            text-shadow: 0 0 28px var(--silk-glow);
+            line-height: 1.04;
+        }
+
+        .boot-title .boot-given {
+            display: block;
+            font-size: clamp(1.6rem, 6.2vw, 3.1rem);
+            letter-spacing: 0.3em;
+            /* tracking adds a phantom gap on the right; pull the lockup back to center */
+            text-indent: 0.3em;
+            font-weight: 500;
+        }
+
+        .boot-title .boot-family {
+            display: block;
+            font-size: clamp(2.4rem, 10.5vw, 5.1rem);
+            letter-spacing: 0.1em;
+            text-indent: 0.1em;
+            font-weight: 600;
+        }
+
+        .boot-sub {
+            margin: 18px 0 0;
+            font-size: clamp(0.85rem, 3vw, 1.05rem);
+            letter-spacing: 0.42em;
+            text-indent: 0.42em;
+            text-transform: lowercase;
+            color: var(--theme-on-surface-variant);
+        }
+
+        /* Fixed-height slot: "loading" and "Start Game" occupy the same spot, so the
+           crossfade shifts nothing above it. */
+        .boot-slot {
+            position: relative;
+            height: 64px;
+            margin-top: clamp(40px, 9vh, 86px);
+        }
+
+        .boot-wait,
+        .boot-start {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .boot-wait {
+            font-size: clamp(0.9rem, 3.2vw, 1.1rem);
+            letter-spacing: 0.22em;
+            color: var(--theme-outline);
+            opacity: 1;
+            transition: opacity 300ms ease;
+        }
+
+        .boot-wait.is-gone { opacity: 0; }
+
+        .boot-dots::after {
+            content: '';
+            animation: boot-dots 1.4s steps(1, end) infinite;
+        }
+
+        @keyframes boot-dots {
+            0%   { content: ''; }
+            25%  { content: '.'; }
+            50%  { content: '..'; }
+            75%, 100% { content: '...'; }
+        }
+
+        .boot-start {
+            padding: 6px 10px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            font-size: clamp(1rem, 3.6vw, 1.35rem);
+            letter-spacing: 0.28em;
+            text-indent: 0.28em;
+            text-transform: uppercase;
+            color: var(--theme-on-surface);
+            opacity: 0;
+            transition: opacity 420ms ease, transform 420ms ease, color 240ms ease, letter-spacing 240ms ease;
+        }
+
+        .boot-start.is-in {
+            opacity: 1;
+            animation: boot-breathe 2.6s ease-in-out 420ms infinite;
+        }
+
+        .boot-start:hover,
+        .boot-start:focus-visible {
+            color: var(--accent-secondary);
+            letter-spacing: 0.34em;
+            text-indent: 0.34em;
+            outline: none;
+        }
+
+        /* hairline that grows out from under the label on hover */
+        .boot-start::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -2px;
+            width: 0;
+            height: 1px;
+            background: var(--accent-primary);
+            transform: translateX(-50%);
+            transition: width 320ms ease;
+        }
+
+        .boot-start:hover::after,
+        .boot-start:focus-visible::after { width: 78%; }
+
+        @keyframes boot-breathe {
+            0%, 100% { opacity: 0.72; text-shadow: 0 0 10px transparent; }
+            50%      { opacity: 1;    text-shadow: 0 0 22px var(--silk-glow); }
+        }
+
+        @media (max-width: 560px) {
+            .boot-filigree { width: 80%; }
+            .boot-petals i:nth-child(n + 7) { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #boot-screen { transition: opacity 180ms linear; }
+            #boot-screen.is-done { transform: none; filter: none; }
+            .boot-petals { display: none; }
+            .boot-dots::after { animation: none; content: '...'; }
+            .boot-start.is-in { animation: none; opacity: 1; }
+            .boot-start { transition: opacity 180ms linear, color 240ms ease; }
+        }
+
     </style>
 </head>
 <body class="bg-background text-on-background selection:bg-primary/30">
+
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
         <filter id="section-grain" x="0%" y="0%" width="100%" height="100%">
@@ -2000,6 +2619,80 @@
         </filter>
     </defs>
 </svg>
+
+<!-- The page's one ornament, defined once and re-used as the seam
+     between sections. Presentation attributes rather than classes, because
+     document CSS does not select into the shadow tree a <use> clones. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <symbol id="quest-filigree" viewBox="-70 -4 1540 140">
+            <g fill="currentColor">
+                <path d="M700 46 C636 46 556 57 486 71 C398 89 236 101 24 102 C236 114 408 105 498 89 C574 75 644 67 700 67 Z"/>
+                <path d="M652 58 C585 44 522 32 470 27 C524 41 586 55 648 67 Z"/>
+                <path d="M656 54 C600 36 548 20 505 10 C552 30 604 50 652 63 Z"/>
+                <path d="M662 50 C622 30 585 14 552 3 C588 26 624 44 658 58 Z"/>
+                <path d="M436 94 C396 101 364 111 346 128 C372 112 400 103 438 101 Z"/>
+                <path d="M236 101 C211 107 195 115 186 127 C201 115 216 109 238 108 Z"/>
+                <path d="M686 64 C676 78 670 92 668 106 C676 92 684 78 692 70 Z"/>
+            </g>
+        <g transform="translate(1400,0) scale(-1,1)">
+            <g fill="currentColor">
+                <path d="M700 46 C636 46 556 57 486 71 C398 89 236 101 24 102 C236 114 408 105 498 89 C574 75 644 67 700 67 Z"/>
+                <path d="M652 58 C585 44 522 32 470 27 C524 41 586 55 648 67 Z"/>
+                <path d="M656 54 C600 36 548 20 505 10 C552 30 604 50 652 63 Z"/>
+                <path d="M662 50 C622 30 585 14 552 3 C588 26 624 44 658 58 Z"/>
+                <path d="M436 94 C396 101 364 111 346 128 C372 112 400 103 438 101 Z"/>
+                <path d="M236 101 C211 107 195 115 186 127 C201 115 216 109 238 108 Z"/>
+                <path d="M686 64 C676 78 670 92 668 106 C676 92 684 78 692 70 Z"/>
+            </g>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <ellipse cx="700" cy="30" rx="20" ry="27" stroke-width="4"/>
+            <path d="M682 19 C690 13 710 13 718 19"/>
+            <path d="M680 30 C690 24 710 24 720 30"/>
+            <path d="M682 41 C690 35 710 35 718 41"/>
+        </g>
+    </symbol>
+</svg>
+
+<!-- Title screen. Sits after the #quest-filigree defs so <use> resolves at first paint.
+     silk.js inserts its canvas at body.firstChild at runtime, which is why this carries
+     its own high z-index rather than relying on document order. -->
+<div id="boot-screen" role="dialog" aria-modal="true" aria-label="Loading Ragini Kalvade's portfolio">
+    <div class="boot-petals" aria-hidden="true">
+        <i style="--x:32.4%;--d:15.8s;--delay:-11.7s;--sway:-92px;--r:290deg"></i>
+        <i style="--x:36.4%;--d:14.7s;--delay:-9.1s;--sway:-101px;--r:261deg"></i>
+        <i style="--x:8.6%;--d:15.1s;--delay:-7.6s;--sway:97px;--r:175deg"></i>
+        <i style="--x:23.0%;--d:21.5s;--delay:-17.1s;--sway:34px;--r:251deg"></i>
+        <i style="--x:93.8%;--d:14.6s;--delay:-15.5s;--sway:-38px;--r:180deg"></i>
+        <i style="--x:13.1%;--d:17.7s;--delay:-14.7s;--sway:-65px;--r:303deg"></i>
+        <i style="--x:62.1%;--d:18.5s;--delay:-9.9s;--sway:-94px;--r:157deg"></i>
+        <i style="--x:21.4%;--d:22.2s;--delay:-7.7s;--sway:-31px;--r:304deg"></i>
+        <i style="--x:44.6%;--d:17.6s;--delay:-14.3s;--sway:65px;--r:208deg"></i>
+        <i style="--x:56.0%;--d:20.3s;--delay:-15.8s;--sway:72px;--r:221deg"></i>
+        <i style="--x:94.1%;--d:15.4s;--delay:-7.5s;--sway:79px;--r:183deg"></i>
+        <i style="--x:48.0%;--d:14.5s;--delay:-12.0s;--sway:81px;--r:300deg"></i>
+        <i style="--x:84.3%;--d:17.8s;--delay:-12.5s;--sway:39px;--r:302deg"></i>
+        <i style="--x:44.9%;--d:24.1s;--delay:-17.0s;--sway:9px;--r:326deg"></i>
+    </div>
+    <div class="boot-panel">
+        <svg class="boot-filigree boot-filigree-top" viewBox="-70 -4 1540 140" aria-hidden="true" focusable="false">
+            <use href="#quest-filigree"/>
+        </svg>
+        <h1 class="boot-title headline-font">
+            <span class="boot-given">Ragini</span>
+            <span class="boot-family">Kalvade</span>
+        </h1>
+        <svg class="boot-filigree boot-filigree-bottom" viewBox="-70 -4 1540 140" aria-hidden="true" focusable="false">
+            <use href="#quest-filigree"/>
+        </svg>
+        <p class="boot-sub display-font">software engineer</p>
+        <div class="boot-slot">
+            <p class="boot-wait display-font" id="boot-wait" aria-live="polite">loading<span class="boot-dots" aria-hidden="true"></span></p>
+            <button id="boot-start" class="boot-start headline-font" type="button" hidden>Start Game</button>
+        </div>
+    </div>
+</div>
+<script src="boot.js"></script>
 
 <!-- Top Nav -->
 <nav id="top-nav" class="nav-brutal fixed top-0 w-full z-50 backdrop-blur-xl border-b-2 border-outline-variant/30">
@@ -2109,9 +2802,22 @@
             <div class="hero-globe-block w-full max-w-[560px] lg:w-[560px] xl:w-[620px] xl:max-w-[620px] shrink-0 relative">
                 <div class="hero-globe-glow absolute -inset-12 rounded-full blur-3xl pointer-events-none"></div>
                 <div id="signal-globe-wrap" class="relative aspect-square cursor-grab active:cursor-grabbing select-none">
+                    <svg class="globe-stand" viewBox="0 0 100 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                        <!-- Plinth the orb rests on, with a curl finial at each end. -->
+                        <path class="globe-stand__solid" d="M28 99 L72 99 L68 108 L32 108 Z" />
+                        <path class="globe-stand__line" stroke-width="4" d="M29 100 C21 100 18 104 21 106 C25 107 26 104 24 103" />
+                        <path class="globe-stand__line" stroke-width="4" d="M71 100 C79 100 82 104 79 106 C75 107 74 104 76 103" />
+                        <!-- Sweeping hook: thick at the base, tapering into a curled tip over the orb. -->
+                        <path class="globe-stand__line" stroke-width="9" d="M78 106 C93 84 96 52 88 30" />
+                        <path class="globe-stand__line" stroke-width="6" d="M88 30 C81 11 64 1 52 8" />
+                        <path class="globe-stand__line" stroke-width="3.4" d="M52 8 C43 13 43 23 52 24 C42 27 36 16 43 7" />
+                        <!-- Faint lit edge along the hook's outer curve. -->
+                        <path class="globe-stand__rim" d="M82 102 C95 81 97 52 90 31" />
+                    </svg>
                     <div class="globe-hud-ring globe-hud-ring--mid" aria-hidden="true"></div>
-                    <div class="globe-hud-ring globe-hud-ring--inner" aria-hidden="true"></div>
                     <canvas id="signal-globe" class="relative z-[2] block w-full h-full"></canvas>
+                    <div class="globe-vignette" aria-hidden="true"></div>
+                    <div class="globe-dust" aria-hidden="true"><span></span><span></span><span></span></div>
                     <div id="globe-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
                     <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
                         <span class="w-1.5 h-1.5 rounded-full bg-primary opacity-80"></span>
@@ -2129,15 +2835,15 @@
     <section class="impact-strip py-10 px-6" aria-label="Impact metrics">
         <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="impact-module">
-                <div class="impact-value mono-accent" data-counter="range" data-from="4" data-to="2" data-final="4 days → 2 minutes">4 days → 2 minutes</div>
+                <div class="impact-value" data-counter="range" data-from="4" data-to="2" data-final="4 days → 2 minutes">4 days → 2 minutes</div>
                 <div class="impact-label">KYC latency reduction in trade-finance automation</div>
             </div>
             <div class="impact-module">
-                <div class="impact-value mono-accent" data-counter="numeric" data-target="40" data-suffix="+">0+</div>
+                <div class="impact-value" data-counter="numeric" data-target="40" data-suffix="+">0+</div>
                 <div class="impact-label">Research participants supported across motion-tracking studies</div>
             </div>
             <div class="impact-module">
-                <div class="impact-value mono-accent" data-counter="numeric" data-target="500" data-suffix="+">0+</div>
+                <div class="impact-value" data-counter="numeric" data-target="500" data-suffix="+">0+</div>
                 <div class="impact-label">Papers processed in incremental RAG pipeline workloads</div>
             </div>
         </div>
@@ -2146,14 +2852,19 @@
     <!-- ABOUT -->
     <section id="about" class="py-24 px-6 section-veil">
         <div class="max-w-7xl mx-auto">
+            <div class="quest-seam" aria-hidden="true">
+                <svg class="quest-divider-svg" viewBox="-70 -4 1540 140" preserveAspectRatio="xMidYMid meet" focusable="false">
+                    <use href="#quest-filigree"/>
+                </svg>
+            </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
                 <div class="lg:col-span-5">
                     <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// About</span>
-                    <h2 class="headline-font text-4xl md:text-5xl font-semibold mt-3 mb-6">
+                    <h2 class="headline-font text-4xl md:text-5xl font-semibold mt-3 mb-4">
                         AI systems across <br />
-                        <span class="text-primary">research & production</span>.
+                        <span class="text-primary">research &amp; production</span>.
                     </h2>
-                    <div class="needle-rule mb-8" aria-hidden="true"></div>
+                    <div class="needle-rule my-4" aria-hidden="true"></div>
                 </div>
                 <div class="lg:col-span-7">
                     <div class="space-y-6 text-lg text-on-surface-variant font-light leading-relaxed">
@@ -2270,11 +2981,17 @@
     <!-- SKILLS -->
     <section id="skills" class="py-24 px-6 section-veil-alt">
         <div class="max-w-7xl mx-auto">
+            <div class="quest-seam" aria-hidden="true">
+                <svg class="quest-divider-svg" viewBox="-70 -4 1540 140" preserveAspectRatio="xMidYMid meet" focusable="false">
+                    <use href="#quest-filigree"/>
+                </svg>
+            </div>
             <div class="flex justify-between items-end mb-12 flex-wrap gap-4">
                 <div>
-                    <span class="mono-accent text-tertiary text-xs tracking-widest uppercase">// Toolkit</span>
+                    <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Toolkit</span>
                     <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Technical Stack</h2>
-                    <p class="text-on-surface-variant mt-2 font-light">Frameworks, infrastructure, and observability tools I use in production.</p>
+                    <div class="needle-rule my-4" aria-hidden="true"></div>
+                    <p class="text-on-surface-variant font-light">Frameworks, infrastructure, and observability tools I use in production.</p>
                 </div>
                 <div class="skill-tabs-scroll">
                 <div id="skillTabs" class="flex gap-2">
@@ -2528,48 +3245,62 @@
 
     <!-- EXPERIENCE -->
     <section id="experience" class="py-24 px-6 section-veil">
+        <!-- Inks the socketed logos in the crest's own line colour. The alpha
+             row keeps a pixel in proportion to how dark and how opaque it is,
+             so each mark survives (the DB slash, the UIC disc, the SAP block)
+             while its white counters drop out and its brand colour never
+             reaches the page. -->
+        <svg class="crest-defs" aria-hidden="true" focusable="false">
+            <filter id="crestInk" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" result="mark" values="0 0 0 0 0
+                                                                   0 0 0 0 0
+                                                                   0 0 0 0 0
+                                                                   -0.2126 -0.7152 -0.0722 1 0" />
+                <feFlood class="crest-ink" />
+                <feComposite in2="mark" operator="in" />
+            </filter>
+        </svg>
         <div class="max-w-7xl mx-auto">
+            <div class="quest-seam" aria-hidden="true">
+                <svg class="quest-divider-svg" viewBox="-70 -4 1540 140" preserveAspectRatio="xMidYMid meet" focusable="false">
+                    <use href="#quest-filigree"/>
+                </svg>
+            </div>
             <div class="mb-12">
                 <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Timeline</span>
                 <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Experience</h2>
-                <p class="text-on-surface-variant mt-2 font-light">Where I've shipped code and research.</p>
+                <div class="needle-rule my-4" aria-hidden="true"></div>
+                <p class="text-on-surface-variant font-light">Where I've shipped code and research.</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- Tabs -->
-                <div id="expTabs" class="lg:col-span-3 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible">
-                    <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container border border-primary/30 flex items-center gap-3 transition" data-tab="gofig">
-                        <img src="media/gofig_logo.png" alt="GoFig" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" width="89" height="96" loading="lazy" decoding="async" />
-                        <div>
-                            <div class="headline-font font-semibold text-on-surface">GoFig</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Product Eng · Software Eng</div>
-                        </div>
-                    </button>
-                    <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container-highest border border-outline-variant/15 hover:border-primary/30 flex items-center gap-3 transition" data-tab="taulia">
-                        <img src="media/sap_taulia_logo.png" alt="SAP Taulia" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" width="96" height="47" loading="lazy" decoding="async" />
-                        <div>
-                            <div class="headline-font font-semibold text-on-surface">SAP Taulia</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Product Eng · AI Tooling</div>
-                        </div>
-                    </button>
-                    <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container-highest border border-outline-variant/15 hover:border-primary/30 flex items-center gap-3 transition" data-tab="uic">
-                        <img src="media/uic logo.png" alt="UIC" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" />
-                        <div>
-                            <div class="headline-font font-semibold text-on-surface">UIC</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Fall Prevention Lab</div>
-                        </div>
-                    </button>
-                    <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container-highest border border-outline-variant/15 hover:border-primary/30 flex items-center gap-3 transition" data-tab="db">
-                        <img src="media/db_logo.png" alt="Deutsche Bank" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" />
-                        <div>
-                            <div class="headline-font font-semibold text-on-surface">Deutsche Bank</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Corporate Bank Tech</div>
-                        </div>
-                    </button>
+                <div id="expTabs" class="lg:col-span-4">
+                    <div class="crest-menu">
+                        <p class="crest-prompt mono-accent" id="crestPrompt">
+                            <span class="crest-prompt-mark" aria-hidden="true">//</span>
+                            Select a role
+                            <span class="crest-prompt-count" aria-hidden="true">4</span>
+                        </p>
+                        <svg class="crest" viewBox="0 0 280 280" role="tablist"
+                             aria-label="Roles" aria-orientation="horizontal">
+                            <g class="crest-wings"><path class="crest-faint" d="M115.7,49.2 Q104.6,40.1 97.5,44.5" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M140.0,46.0 Q140.0,34.0 140.0,28.0" stroke-width="1.4" pathLength="1" /><path class="crest-faint" d="M164.3,49.2 Q175.4,40.1 182.5,44.5" stroke-width="1.1" pathLength="1" /><path class="crest-faint" d="M230.8,115.7 Q239.9,104.6 235.5,97.5" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M234.0,140.0 Q246.0,140.0 252.0,140.0" stroke-width="1.4" pathLength="1" /><path class="crest-faint" d="M230.8,164.3 Q239.9,175.4 235.5,182.5" stroke-width="1.1" pathLength="1" /><path class="crest-faint" d="M164.3,230.8 Q175.4,239.9 182.5,235.5" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M140.0,234.0 Q140.0,246.0 140.0,252.0" stroke-width="1.4" pathLength="1" /><path class="crest-faint" d="M115.7,230.8 Q104.6,239.9 97.5,235.5" stroke-width="1.1" pathLength="1" /><path class="crest-faint" d="M49.2,164.3 Q40.1,175.4 44.5,182.5" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M46.0,140.0 Q34.0,140.0 28.0,140.0" stroke-width="1.4" pathLength="1" /><path class="crest-faint" d="M49.2,115.7 Q40.1,104.6 44.5,97.5" stroke-width="1.1" pathLength="1" /></g>
+                            <g class="crest-ring"><path class="crest-faint" d="M140.0,48.0 a92.0,92.0 0 1,0 0,184.0 a92.0,92.0 0 1,0 0,-184.0" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M140.0,64.0 a76.0,76.0 0 1,0 0,152.0 a76.0,76.0 0 1,0 0,-152.0" stroke-width="1.3" pathLength="1" /></g>
+                            <g class="crest-circuit-layer"><path class="crest-circuit" d="M140.0,64.0 a76.0,76.0 0 1,0 0,152.0 a76.0,76.0 0 1,0 0,-152.0" pathLength="1" /></g>
+                            <g class="crest-spokes"><g class="crest-spoke" data-for="gofig"><path class="crest-line" d="M140.0,108.0 L140.0,87.0" stroke-width="1.4" pathLength="1" /></g><g class="crest-spoke" data-for="taulia"><path class="crest-line" d="M172.0,140.0 L193.0,140.0" stroke-width="1.4" pathLength="1" /></g><g class="crest-spoke" data-for="uic"><path class="crest-line" d="M140.0,172.0 L140.0,193.0" stroke-width="1.4" pathLength="1" /></g><g class="crest-spoke" data-for="db"><path class="crest-line" d="M108.0,140.0 L87.0,140.0" stroke-width="1.4" pathLength="1" /></g></g>
+                            <g class="crest-core"><path class="crest-line" d="M140.0,110.0 a30.0,30.0 0 1,0 0,60.0 a30.0,30.0 0 1,0 0,-60.0" stroke-width="1.6" pathLength="1" /><path class="crest-faint" d="M140.0,117.0 a23.0,23.0 0 1,0 0,46.0 a23.0,23.0 0 1,0 0,-46.0" stroke-width="1.1" pathLength="1" /><path class="crest-line" d="M127.0,140.0 a13,9 0 0,1 26,0 a13,9 0 0,1 -26,0" stroke-width="1.5" pathLength="1" /><path class="crest-line" d="M140.0,135.0 a5.0,5.0 0 1,0 0,10.0 a5.0,5.0 0 1,0 0,-10.0" stroke-width="1.5" pathLength="1" /></g>
+                            <g class="crest-runes"><g class="crest-rune crest-rune-1 crest-depth-far"><g transform="rotate(405 213.5 66.5)"><path class="crest-rose" d="M213.5391052434009,57.460894756599046 L213.5391052434009,75.46089475659905" stroke-width="1.3" pathLength="1" /><path class="crest-rose" d="M208.5391052434009,62.460894756599046 L213.5391052434009,57.460894756599046 L218.5391052434009,62.460894756599046" stroke-width="1.3" pathLength="1" /><path class="crest-rose" d="M213.5391052434009,67.46089475659905 L219.0391052434009,73.46089475659905" stroke-width="1.3" pathLength="1" /></g><g transform="rotate(135 213.5 213.5)"><path class="crest-rose" d="M213.53910524340097,204.53910524340094 L213.53910524340097,222.53910524340094" stroke-width="1.3" pathLength="1" /><path class="crest-rose" d="M208.53910524340097,209.53910524340094 L213.53910524340097,204.53910524340094 L218.53910524340097,209.53910524340094" stroke-width="1.3" pathLength="1" /><path class="crest-rose" d="M213.53910524340097,214.53910524340094 L219.03910524340097,220.53910524340094" stroke-width="1.3" pathLength="1" /></g><path class="crest-line" d="M66.46089475659906,207.03910524340097 Q67.76089475659906,212.23910524340096 72.96089475659906,213.53910524340097 Q67.76089475659906,214.83910524340098 66.46089475659906,220.03910524340097 Q65.16089475659906,214.83910524340098 59.96089475659906,213.53910524340097 Q65.16089475659906,212.23910524340096 66.46089475659906,207.03910524340097 Z" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M66.46089475659905,59.96089475659906 Q67.76089475659904,65.16089475659906 72.96089475659905,66.46089475659906 Q67.76089475659904,67.76089475659906 66.46089475659905,72.96089475659906 Q65.16089475659905,67.76089475659906 59.960894756599046,66.46089475659906 Q65.16089475659905,65.16089475659906 66.46089475659905,59.96089475659906 Z" stroke-width="1.2" pathLength="1" /></g><g class="crest-rune crest-rune-2 crest-depth-near"><path class="crest-gold" d="M183.8,92.8 a3.4,3.4 0 1,0 0,6.8 a3.4,3.4 0 1,0 0,-6.8" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M183.84062043356593,87.15937956643404 L183.84062043356593,91.15937956643404" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M183.84062043356593,101.15937956643404 L183.84062043356593,105.15937956643404" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M174.84062043356593,96.15937956643404 L178.84062043356593,96.15937956643404" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M188.84062043356593,96.15937956643404 L192.84062043356593,96.15937956643404" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M183.8,180.4 a3.4,3.4 0 1,0 0,6.8 a3.4,3.4 0 1,0 0,-6.8" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M183.84062043356596,174.84062043356596 L183.84062043356596,178.84062043356596" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M183.84062043356596,188.84062043356596 L183.84062043356596,192.84062043356596" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M174.84062043356596,183.84062043356596 L178.84062043356596,183.84062043356596" stroke-width="1.2" pathLength="1" /><path class="crest-gold" d="M188.84062043356596,183.84062043356596 L192.84062043356596,183.84062043356596" stroke-width="1.2" pathLength="1" /><path class="crest-teal" d="M96.2,177.3 a6.5,6.5 0 1,0 0,13.0 a6.5,6.5 0 1,0 0,-13.0" stroke-width="1.3" pathLength="1" /><path class="crest-teal" d="M96.15937956643405,177.34062043356596 L96.15937956643405,190.34062043356596" stroke-width="1.3" pathLength="1" /><path class="crest-teal" d="M89.65937956643405,183.84062043356596 a6.5,6.5 0 0,1 6.5,-6.5" stroke-width="1.6" pathLength="1" /><path class="crest-teal" d="M96.2,89.7 a6.5,6.5 0 1,0 0,13.0 a6.5,6.5 0 1,0 0,-13.0" stroke-width="1.3" pathLength="1" /><path class="crest-teal" d="M96.15937956643404,89.65937956643405 L96.15937956643404,102.65937956643405" stroke-width="1.3" pathLength="1" /><path class="crest-teal" d="M89.65937956643404,96.15937956643405 a6.5,6.5 0 0,1 6.5,-6.5" stroke-width="1.6" pathLength="1" /></g></g>
+                            <g class="crest-sockets"><g class="exp-tab crest-socket" data-tab="gofig" role="tab" tabindex="0" aria-selected="true" aria-controls="exp-gofig" aria-label="GoFig — Product Eng · Software Eng" data-name="GoFig" data-role="Product Eng · Software Eng"><circle class="crest-hit" cx="140.0" cy="64.0" r="28.0" /><path class="crest-socket-rim" d="M140.0,41.0 a23.0,23.0 0 1,0 0,46.0 a23.0,23.0 0 1,0 0,-46.0" stroke-width="1.6" pathLength="1" /><path class="crest-faint" d="M140.0,45.0 a19.0,19.0 0 1,0 0,38.0 a19.0,19.0 0 1,0 0,-38.0" stroke-width="1.0" pathLength="1" /><path class="crest-line" d="M157.6,49.2 L162.2,45.4" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M157.6,78.8 L162.2,82.6" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M122.4,78.8 L117.8,82.6" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M122.4,49.2 L117.8,45.4" stroke-width="1.2" pathLength="1" /><circle class="crest-socket-bg" cx="140.0" cy="64.0" r="18.0" /><image class="crest-logo" filter="url(#crestInk)" href="media/gofig_logo.png" x="125.0" y="49.0" width="30" height="30" preserveAspectRatio="xMidYMid meet" /><text class="crest-socket-label" x="140.0" y="16.0" text-anchor="middle" dominant-baseline="central">GOFIG</text></g><g class="exp-tab crest-socket" data-tab="taulia" role="tab" tabindex="-1" aria-selected="false" aria-controls="exp-taulia" aria-label="SAP Taulia — Product Eng · AI Tooling" data-name="SAP Taulia" data-role="Product Eng · AI Tooling"><circle class="crest-hit" cx="216.0" cy="140.0" r="28.0" /><path class="crest-socket-rim" d="M216.0,117.0 a23.0,23.0 0 1,0 0,46.0 a23.0,23.0 0 1,0 0,-46.0" stroke-width="1.6" pathLength="1" /><path class="crest-faint" d="M216.0,121.0 a19.0,19.0 0 1,0 0,38.0 a19.0,19.0 0 1,0 0,-38.0" stroke-width="1.0" pathLength="1" /><path class="crest-line" d="M230.8,157.6 L234.6,162.2" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M201.2,157.6 L197.4,162.2" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M201.2,122.4 L197.4,117.8" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M230.8,122.4 L234.6,117.8" stroke-width="1.2" pathLength="1" /><circle class="crest-socket-bg" cx="216.0" cy="140.0" r="18.0" /><image class="crest-logo" filter="url(#crestInk)" href="media/sap_taulia_logo.png" x="201.0" y="125.0" width="30" height="30" preserveAspectRatio="xMidYMid meet" /><text class="crest-socket-label" x="264.0" y="140.0" text-anchor="middle" dominant-baseline="central">SAP</text></g><g class="exp-tab crest-socket" data-tab="uic" role="tab" tabindex="-1" aria-selected="false" aria-controls="exp-uic" aria-label="UIC — Fall Prevention Lab" data-name="UIC" data-role="Fall Prevention Lab"><circle class="crest-hit" cx="140.0" cy="216.0" r="28.0" /><path class="crest-socket-rim" d="M140.0,193.0 a23.0,23.0 0 1,0 0,46.0 a23.0,23.0 0 1,0 0,-46.0" stroke-width="1.6" pathLength="1" /><path class="crest-faint" d="M140.0,197.0 a19.0,19.0 0 1,0 0,38.0 a19.0,19.0 0 1,0 0,-38.0" stroke-width="1.0" pathLength="1" /><path class="crest-line" d="M122.4,230.8 L117.8,234.6" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M122.4,201.2 L117.8,197.4" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M157.6,201.2 L162.2,197.4" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M157.6,230.8 L162.2,234.6" stroke-width="1.2" pathLength="1" /><circle class="crest-socket-bg" cx="140.0" cy="216.0" r="18.0" /><image class="crest-logo" filter="url(#crestInk)" href="media/uic logo.png" x="125.0" y="201.0" width="30" height="30" preserveAspectRatio="xMidYMid meet" /><text class="crest-socket-label" x="140.0" y="264.0" text-anchor="middle" dominant-baseline="central">UIC</text></g><g class="exp-tab crest-socket" data-tab="db" role="tab" tabindex="-1" aria-selected="false" aria-controls="exp-db" aria-label="Deutsche Bank — Corporate Bank Tech" data-name="Deutsche Bank" data-role="Corporate Bank Tech"><circle class="crest-hit" cx="64.0" cy="140.0" r="28.0" /><path class="crest-socket-rim" d="M64.0,117.0 a23.0,23.0 0 1,0 0,46.0 a23.0,23.0 0 1,0 0,-46.0" stroke-width="1.6" pathLength="1" /><path class="crest-faint" d="M64.0,121.0 a19.0,19.0 0 1,0 0,38.0 a19.0,19.0 0 1,0 0,-38.0" stroke-width="1.0" pathLength="1" /><path class="crest-line" d="M49.2,122.4 L45.4,117.8" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M78.8,122.4 L82.6,117.8" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M78.8,157.6 L82.6,162.2" stroke-width="1.2" pathLength="1" /><path class="crest-line" d="M49.2,157.6 L45.4,162.2" stroke-width="1.2" pathLength="1" /><circle class="crest-socket-bg" cx="64.0" cy="140.0" r="18.0" /><image class="crest-logo" filter="url(#crestInk)" href="media/db_logo.png" x="49.0" y="125.0" width="30" height="30" preserveAspectRatio="xMidYMid meet" /><text class="crest-socket-label" x="16.0" y="140.0" text-anchor="middle" dominant-baseline="central">DB</text></g></g>
+                        </svg>
+                        <p class="crest-caption" aria-hidden="true">
+                            <span class="crest-caption-name headline-font"></span>
+                            <span class="crest-caption-role mono-accent"></span>
+                        </p>
+                    </div>
                 </div>
 
                 <!-- Panels -->
-                <div class="lg:col-span-9">
+                <div class="lg:col-span-8">
                     <div class="exp-panel active bg-surface-container rounded-xl p-8 border border-outline-variant/15" id="exp-gofig">
                         <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
                             <div>
@@ -2702,18 +3433,24 @@
     <!-- PROJECTS -->
     <section id="projects" class="projects-atmosphere py-24 px-6 section-veil-alt">
         <div class="max-w-7xl mx-auto">
+            <div class="quest-seam" aria-hidden="true">
+                <svg class="quest-divider-svg" viewBox="-70 -4 1540 140" preserveAspectRatio="xMidYMid meet" focusable="false">
+                    <use href="#quest-filigree"/>
+                </svg>
+            </div>
             <div class="flex justify-between items-end mb-16 flex-wrap gap-4">
                 <div>
                     <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Things I built</span>
                     <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Projects</h2>
-                    <p class="text-on-surface-variant mt-2 font-light">Five I&rsquo;m willing to defend in an interview.</p>
+                    <div class="needle-rule my-4" aria-hidden="true"></div>
+                    <p class="text-on-surface-variant font-light">Five I&rsquo;m willing to defend in an interview.</p>
                 </div>
                 <a href="https://github.com/ragini-kalvade" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-2 text-primary font-medium hover:gap-4 transition-all">
                     View Archive <span class="material-symbols-outlined">arrow_forward</span>
                 </a>
             </div>
 
-            <div id="projects-grid" class="archive-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div id="projects-grid" class="archive-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
     </section>
 
@@ -2722,10 +3459,16 @@
         <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px]"></div>
 
         <div class="max-w-5xl mx-auto relative z-10">
+            <div class="quest-seam" aria-hidden="true">
+                <svg class="quest-divider-svg" viewBox="-70 -4 1540 140" preserveAspectRatio="xMidYMid meet" focusable="false">
+                    <use href="#quest-filigree"/>
+                </svg>
+            </div>
             <div class="text-center mb-16">
                 <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Say hi</span>
                 <h2 class="display-font text-3xl md:text-5xl font-semibold mt-3">Contact</h2>
-                <p class="text-on-surface-variant mt-4 font-light max-w-2xl mx-auto">
+                <div class="needle-rule needle-rule--center my-5" aria-hidden="true"></div>
+                <p class="text-on-surface-variant font-light max-w-2xl mx-auto">
                     I'm open to product engineering, full-stack, software engineering, AI/ML systems, backend, distributed systems, and research engineering roles.
                 </p>
             </div>
@@ -2768,13 +3511,13 @@
             <div class="mt-12 text-center">
                 <p class="mono-accent text-xs text-outline tracking-widest uppercase mb-4">// What I'm interested in</p>
                 <div class="flex flex-wrap justify-center gap-3">
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Product engineering</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">AI systems</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Full-stack delivery</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Backend platforms</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Retrieval systems</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Research engineering</span>
-                    <span class="px-4 py-2 bg-surface-container rounded-full border border-outline-variant/15 text-sm text-on-surface-variant">Human-centered computing</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Product engineering</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">AI systems</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Full-stack delivery</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Backend platforms</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Retrieval systems</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Research engineering</span>
+                    <span class="px-4 py-2 bg-surface-container rounded border border-outline-variant/15 text-sm text-on-surface-variant">Human-centered computing</span>
                 </div>
             </div>
         </div>
@@ -2801,10 +3544,11 @@
     </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous" defer></script>
 <script src="app.js" defer></script>
 <script src="silk.js" defer></script>
+<script src="crests.js" defer></script>
 <script type="importmap">
 {
   "imports": {

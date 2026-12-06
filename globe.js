@@ -6,94 +6,100 @@ if (canvas) initGlobe(canvas);
 function readGlobePalette() {
     const dark = document.documentElement.classList.contains('dark');
     if (dark) {
+        // "Ancient Basin" — deep umber orb, aged brass etching, bone markers, hot amber backlight.
         return {
-            primary: 0x5fb3a8,
-            accent: 0xe0a34f,
-            tertiary: 0xe8e2d4,
-            bg: 0x0a1c1f,
-            labelBg: 'rgba(10, 28, 31, 0.78)',
-            labelBgHover: 'rgba(10, 28, 31, 0.94)',
-            labelBorder: 'rgba(224, 163, 79, 0.35)',
-            labelBorderHover: 'rgba(224, 163, 79, 0.75)',
-            nameColor: '#e0a34f',
-            yearsColor: '#5fb3a8',
-            connector: 'rgba(224, 163, 79, 0.45)',
-            cardBg: 'rgba(20, 44, 48, 0.93)',
-            cardBorder: 'rgba(95, 179, 168, 0.34)',
-            cardText: '#e8e2d4',
-            cardMuted: '#c3bfb2',
-            cardRole: '#e0a34f',
+            primary: 0xb08146,
+            accent: 0xd9a05b,
+            tertiary: 0xf0d9a8,
+            bg: 0x17110c,
+            shellBands: 0xc08c4c,
+            shellBandOpacity: 0.32,
+            labelBg: 'rgba(23, 17, 12, 0.82)',
+            labelBgHover: 'rgba(28, 21, 14, 0.95)',
+            labelBorder: 'rgba(176, 129, 70, 0.4)',
+            labelBorderHover: 'rgba(217, 160, 91, 0.8)',
+            nameColor: '#f0d9a8',
+            yearsColor: '#b08146',
+            connector: 'rgba(192, 140, 76, 0.5)',
+            cardBg: 'rgba(28, 21, 14, 0.94)',
+            cardBorder: 'rgba(176, 129, 70, 0.38)',
+            cardText: '#f0e4ce',
+            cardMuted: '#b9a888',
+            cardRole: '#d9a05b',
             cardYears: '#5fb3a8',
-            cardCloseBg: 'rgba(38, 68, 73, 0.82)',
-            cardCloseColor: '#e8e2d4',
-            cardShadow: '0 12px 40px -12px rgba(0, 0, 0, 0.6)',
-            dotsCount: 1000,
-            dotsSize: 0.028,
-            dotsOpacity: 0.72,
-        wirePrimaryOpacity: 0.2,
-        wireAccentOpacity: 0.12,
-        borderOpacity: 0.72,
-            atmosphereIntensity: 1.15,
-            atmosphereOuterMultiplier: 0.26,
+            cardCloseBg: 'rgba(52, 38, 24, 0.85)',
+            cardCloseColor: '#f0e4ce',
+            cardShadow: '0 12px 40px -12px rgba(0, 0, 0, 0.72)',
+            dotsCount: 420,
+            dotsSize: 0.026,
+            dotsOpacity: 0.22,
+            wirePrimaryOpacity: 0.2,
+            wireAccentOpacity: 0.12,
+            borderOpacity: 0.58,
+            atmosphereIntensity: 0.8,
+            atmosphereOuterMultiplier: 0.16,
             atmosphereSoftHalo: 0,
-            rimPower: 3.5,
+            rimPower: 5.2,
             atmosphereInnerScale: 1.05,
             atmosphereOuterScale: 1.08,
-            innerOpacity: 0.92,
-            glowPrimary: 0x5fb3a8,
-            glowAccent: 0xe0a34f,
-            focusMarker: 0xe0a34f,
+            innerOpacity: 1,
+            glowPrimary: 0xc98f45,
+            glowAccent: 0xe8b668,
+            focusMarker: 0xf5e6c4,
             focusGlow: 0x5fb3a8,
-            focusLabelBg: 'rgba(224, 163, 79, 0.12)',
-            focusLabelBorder: 'rgba(224, 163, 79, 0.42)',
-            focusNameColor: '#f0c489',
+            focusLabelBg: 'rgba(217, 160, 91, 0.14)',
+            focusLabelBorder: 'rgba(217, 160, 91, 0.5)',
+            focusNameColor: '#fbf0d8',
             focusYearsColor: '#5fb3a8',
-            focusConnector: 'rgba(224, 163, 79, 0.45)',
+            focusConnector: 'rgba(232, 182, 104, 0.6)',
         };
     }
+    // "Daylight Antique" — parchment orb, burnt-umber etching, sunlit brass.
     return {
-        primary: 0x2f7d73,
-        accent: 0xb4762a,
-        tertiary: 0x8c5a18,
-        bg: 0xf4f2ea,
-        labelBg: 'rgba(251, 250, 245, 0.93)',
-        labelBgHover: 'rgba(253, 252, 248, 0.98)',
-        labelBorder: 'rgba(180, 118, 42, 0.35)',
-        labelBorderHover: 'rgba(180, 118, 42, 0.65)',
-        nameColor: '#8c5a18',
-        yearsColor: '#2f7d73',
-        connector: 'rgba(180, 118, 42, 0.45)',
-        cardBg: 'rgba(251, 250, 245, 0.96)',
-        cardBorder: 'rgba(47, 125, 115, 0.3)',
-        cardText: '#1f302d',
-        cardMuted: '#6e766f',
-        cardRole: '#8c5a18',
+        primary: 0x8a5a2b,
+        accent: 0xa9702c,
+        tertiary: 0x5c3a18,
+        bg: 0xd8c5a2,
+        shellBands: 0x8f5f2c,
+        shellBandOpacity: 0.34,
+        labelBg: 'rgba(250, 243, 230, 0.95)',
+        labelBgHover: 'rgba(253, 248, 238, 0.99)',
+        labelBorder: 'rgba(138, 90, 43, 0.38)',
+        labelBorderHover: 'rgba(138, 90, 43, 0.7)',
+        nameColor: '#5c3a18',
+        yearsColor: '#8a5a2b',
+        connector: 'rgba(138, 90, 43, 0.5)',
+        cardBg: 'rgba(250, 243, 230, 0.97)',
+        cardBorder: 'rgba(138, 90, 43, 0.3)',
+        cardText: '#2c2015',
+        cardMuted: '#746550',
+        cardRole: '#8a5a2b',
         cardYears: '#2f7d73',
-        cardCloseBg: 'rgba(238, 236, 226, 0.95)',
-        cardCloseColor: '#4a5551',
-        cardShadow: '0 12px 40px -12px rgba(15, 23, 42, 0.12)',
+        cardCloseBg: 'rgba(235, 224, 203, 0.96)',
+        cardCloseColor: '#4a3a28',
+        cardShadow: '0 12px 40px -12px rgba(60, 40, 20, 0.2)',
         dotsCount: 400,
-        dotsSize: 0.036,
-        dotsOpacity: 0.82,
+        dotsSize: 0.032,
+        dotsOpacity: 0.3,
         wirePrimaryOpacity: 0.34,
         wireAccentOpacity: 0.22,
-        borderOpacity: 0.62,
-        atmosphereIntensity: 1.15,
-        atmosphereOuterMultiplier: 0.12,
+        borderOpacity: 0.6,
+        atmosphereIntensity: 0.75,
+        atmosphereOuterMultiplier: 0.1,
         atmosphereSoftHalo: 0.03,
-        rimPower: 3.35,
+        rimPower: 4.4,
         atmosphereInnerScale: 1.05,
         atmosphereOuterScale: 1.08,
-        innerOpacity: 0.94,
-        glowPrimary: 0xcfe8e3,
-        glowAccent: 0xf3e3c6,
-        focusMarker: 0xb4762a,
-        focusGlow: 0x45968b,
-        focusLabelBg: 'rgba(180, 118, 42, 0.1)',
-        focusLabelBorder: 'rgba(180, 118, 42, 0.35)',
-        focusNameColor: '#8c5a18',
+        innerOpacity: 1,
+        glowPrimary: 0xd3b588,
+        glowAccent: 0xe0c89c,
+        focusMarker: 0xa9702c,
+        focusGlow: 0x2f7d73,
+        focusLabelBg: 'rgba(169, 112, 44, 0.12)',
+        focusLabelBorder: 'rgba(169, 112, 44, 0.42)',
+        focusNameColor: '#6b4218',
         focusYearsColor: '#2f7d73',
-        focusConnector: 'rgba(180, 118, 42, 0.42)',
+        focusConnector: 'rgba(169, 112, 44, 0.5)',
     };
 }
 
@@ -122,9 +128,17 @@ function initGlobe(canvas) {
     const globe = new THREE.Group();
     scene.add(globe);
 
+    let orbTexture = makeOrbTexture(palette);
     const inner = new THREE.Mesh(
         new THREE.SphereGeometry(RADIUS * 0.985, 64, 48),
-        new THREE.MeshBasicMaterial({ color: palette.bg, transparent: true, opacity: palette.innerOpacity })
+        new THREE.MeshBasicMaterial({
+            // White, not palette.bg: MeshBasicMaterial multiplies map by color, and the
+            // texture already carries the body color. Tinting again would square it.
+            color: 0xffffff,
+            map: orbTexture,
+            transparent: true,
+            opacity: palette.innerOpacity,
+        })
     );
     globe.add(inner);
 
@@ -157,11 +171,53 @@ function initGlobe(canvas) {
         return ring;
     }
 
+    // One dull-brass orbit band. The old three-ring stack read as a targeting reticle.
     const hudRings = [
-        addOrbitRing(RADIUS * 1.06, palette.accent, 0.38, 0.12, 0),
-        addOrbitRing(RADIUS * 1.1, palette.primary, 0.28, -0.18, 0.42),
-        addOrbitRing(RADIUS * 1.14, palette.tertiary, 0.22, 0.08, -0.35),
+        addOrbitRing(RADIUS * 1.09, palette.shellBands, 0.3, 0.14, 0.3),
     ];
+
+    // Hoops and meridian ribs: the banded-orb armature from the reference. Added to `globe`
+    // so they turn with the sphere rather than drifting independently like the orbit band.
+    const shellBands = [];
+
+    function addShellBand(geometry, orient) {
+        const mesh = new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({
+                color: palette.shellBands,
+                transparent: true,
+                opacity: palette.shellBandOpacity,
+                depthWrite: false,
+            })
+        );
+        orient(mesh);
+        mesh.renderOrder = 2;
+        globe.add(mesh);
+        shellBands.push(mesh);
+        return mesh;
+    }
+
+    // Horizontal hoops at the equator and +/-38 degrees.
+    [0, 38, -38].forEach((latDeg, i) => {
+        const lat = latDeg * Math.PI / 180;
+        const ringRadius = RADIUS * Math.cos(lat) * 1.008;
+        const tube = i === 0 ? 0.015 : 0.011;
+        addShellBand(new THREE.TorusGeometry(ringRadius, tube, 8, 128), (m) => {
+            m.rotation.x = Math.PI / 2;
+            m.position.y = RADIUS * Math.sin(lat) * 1.008;
+        });
+    });
+
+    // Four meridian ribs, dimmer so they frame the globe without fighting the coastlines.
+    const ribOpacity = palette.shellBandOpacity * 0.6;
+    for (let i = 0; i < 4; i += 1) {
+        const rib = addShellBand(
+            new THREE.TorusGeometry(RADIUS * 1.008, 0.008, 8, 128),
+            (m) => { m.rotation.y = (Math.PI / 4) * i; }
+        );
+        rib.material.opacity = ribOpacity;
+        rib.userData.opacityScale = 0.6;
+    }
 
     const dotTexture = makeCircleTexture();
     const dotsCount = palette.dotsCount;
@@ -196,6 +252,12 @@ function initGlobe(canvas) {
             wireMesh.visible = false;
             wireAccent.visible = false;
         }
+        // Heaviest async chain on the page (three.js + topojson + country atlas). The boot
+        // screen's progress bar waits on this. loadCountryBorders swallows its own failures
+        // and resolves null, so this fires either way -- "as done as it will get" is the
+        // signal we want. The flag covers a listener attached after we resolve.
+        window.__globeReady = true;
+        window.dispatchEvent(new Event('globe:ready'));
     });
 
     const atmosphere = new THREE.Mesh(
@@ -975,8 +1037,16 @@ function initGlobe(canvas) {
     function applyGlobeTheme() {
         palette = readGlobePalette();
         const glowColors = getGlowColors(palette);
-        inner.material.color.setHex(palette.bg);
         inner.material.opacity = palette.innerOpacity;
+        const nextOrbTexture = makeOrbTexture(palette);
+        inner.material.map = nextOrbTexture;
+        inner.material.needsUpdate = true;
+        if (orbTexture) orbTexture.dispose();
+        orbTexture = nextOrbTexture;
+        shellBands.forEach((band) => {
+            band.material.color.setHex(palette.shellBands);
+            band.material.opacity = palette.shellBandOpacity * (band.userData.opacityScale ?? 1);
+        });
         wireMesh.material.color.setHex(palette.primary);
         wireMesh.material.opacity = palette.wirePrimaryOpacity;
         wireAccent.material.color.setHex(palette.accent);
@@ -1000,9 +1070,7 @@ function initGlobe(canvas) {
         atmosphereOuter.material.uniforms.uRimPower.value = palette.rimPower + 0.35;
         atmosphereOuter.material.uniforms.uSoftHalo.value = palette.atmosphereSoftHalo * 0.85;
         atmosphereOuter.visible = !document.documentElement.classList.contains('dark');
-        hudRings[0].material.color.setHex(palette.accent);
-        hudRings[1].material.color.setHex(palette.primary);
-        hudRings[2].material.color.setHex(palette.tertiary);
+        hudRings[0].material.color.setHex(palette.shellBands);
         markedList.forEach((entry) => {
             applyMarkerVisual(entry, entry.active);
         });
@@ -1134,6 +1202,71 @@ async function loadCountryBorders(globe, color, radius, opacity = 0.62) {
         console.warn('[globe] country borders skipped:', e);
         return null;
     }
+}
+
+function hexToRgb(hex) {
+    return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+}
+
+// Blend `hex` toward `target` by `amount`, as a CSS color.
+function mixToward(hex, target, amount) {
+    const [r, g, b] = hexToRgb(hex);
+    const [tr, tg, tb] = hexToRgb(target);
+    const m = (ch, t) => Math.round(ch + (t - ch) * amount);
+    return `rgb(${m(r, tr)}, ${m(g, tg)}, ${m(b, tb)})`;
+}
+
+// Equirectangular wood/brass grain for the orb body, so the coastlines etch onto a surface
+// instead of flat color. Lit from above, sinking into shadow toward the base, with darker
+// seam bands at the latitudes where the shell's hoops sit.
+function makeOrbTexture(palette) {
+    const w = 1024;
+    const h = 512;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+
+    const bg = palette.bg;
+    const isDark = ((bg >> 16) & 255) + ((bg >> 8) & 255) + (bg & 255) < 384;
+    // Blend toward a warm tone, never toward white/black -- mixing toward white would
+    // desaturate the umber body into flat grey.
+    const highlight = isDark ? palette.accent : palette.primary;
+    const grain = (amount) => mixToward(bg, highlight, amount);
+
+    const base = ctx.createLinearGradient(0, 0, 0, h);
+    base.addColorStop(0, grain(0.03));
+    base.addColorStop(0.3, grain(0.12));
+    base.addColorStop(0.55, grain(0.06));
+    base.addColorStop(1, grain(0));
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    // Horizontal grain streaks of varying weight.
+    ctx.globalAlpha = isDark ? 0.1 : 0.12;
+    for (let i = 0; i < 46; i += 1) {
+        const y = Math.random() * h;
+        const thickness = 0.6 + Math.random() * 2.6;
+        ctx.fillStyle = grain(Math.random() < 0.5 ? 0.2 : 0);
+        ctx.fillRect(0, y, w, thickness);
+    }
+    ctx.globalAlpha = 1;
+
+    // Seam bands at the shell hoop latitudes.
+    [0, 18, -18, 52, -52].forEach((latDeg) => {
+        const y = h * (0.5 - latDeg / 180);
+        const band = ctx.createLinearGradient(0, y - 9, 0, y + 9);
+        band.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        band.addColorStop(0.5, isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(90, 58, 24, 0.22)');
+        band.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = band;
+        ctx.fillRect(0, y - 9, w, 18);
+    });
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
 }
 
 function makeCircleTexture() {

@@ -2,14 +2,17 @@
 //
 // A diorama rather than a particle field: a thorn-and-spire silhouette band along
 // the bottom of the viewport, tapered roots and weighted silk strands hanging from
-// the top, angled shafts of light with dust caught inside them, and silk strings
-// that the cursor can catch, stretch and pluck.
+// the top, angled shafts of light with dust caught inside them, and ten silk
+// strings strung across the whole of it.
 //
-// The strings are a harp. They are tuned low on the left to high on the right in
-// A minor pentatonic, so a sweep across the page reads as a strum rather than as
-// noise, and each note is synthesised by Karplus-Strong so the timbre is a real
-// plucked string. Sound is off until the visitor asks for it, and the invitation
-// only appears once they have plucked something — the visual works silently.
+// The strings are a violin, bowing a theme to itself — E D E C / D C D B /
+// E D E A / G F E D, around 110bpm in A minor, over a drone that turns the
+// harmony over underneath — inside a generated hall. Nobody plays it and nothing reacts to the cursor — it is
+// scenery that happens to be an instrument. The strings you can hear are the
+// strings you can see moving, because the melody is bowed through them.
+//
+// Sound is off until the visitor asks for it. Everything works silently: the
+// violin plays visibly whether or not anyone is listening.
 //
 // The scenery is at full strength at the top and bottom of the page — where a
 // visitor lands and where they finish — and fades back behind the veiled sections
@@ -20,30 +23,59 @@
     const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
     const SMALL_SCREEN = window.matchMedia('(max-width: 768px)');
 
-    const THREAD_COUNT = 12;
     const SHAFT_COUNT = 3;
     const DUST_PER_SHAFT = 16;
     const ROOT_COUNT = 9;
     const STRAND_COUNT = 3;
 
-    // A minor pentatonic, low on the left. MIDI note numbers.
-    const TUNING = [45, 48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72];
+    // Nothing improvises here, so the strings are tuned for the tune rather than
+    // for safety: A2 E3 A3 B3 C4 D4 E4 F4 G4 A4, low on the left. The top seven
+    // are exactly the notes the theme needs; the bottom two are its floor.
+    const TUNING = [45, 52, 57, 59, 60, 62, 64, 65, 67, 69];
+    const A2 = 0, E3 = 1, A3 = 2, B3 = 3, C4 = 4, D4 = 5, E4 = 6, F4 = 7, G4 = 8, A4 = 9;
 
-    const CATCH = 24;           // px: how close the cursor comes before a string catches
-    const MAX_PULL = 54;        // px: how far it stretches before it tears free
-    const HOLD_TIMEOUT = 170;   // ms of stillness while held — let it go
-    const RING_DECAY = 1150;    // ms for a plucked string to fall quiet
-    const WOBBLE_HZ = 9;        // visual oscillation; the audible pitch is in the buffer
+    // E D E C / D C D B / E D E A / G F E D, as [string, beats]. The rhythm is
+    // the whole character of it: three notes hurrying into one that sits down.
+    const THEME = [
+        [[E4, 1], [D4, 0.5], [E4, 0.5], [C4, 2]],
+        [[D4, 1], [C4, 0.5], [D4, 0.5], [B3, 2]],
+        [[E4, 1], [D4, 0.5], [E4, 0.5], [A4, 2]],
+        [[G4, 1], [F4, 0.5], [E4, 0.5], [D4, 2]]
+    ];
+    const HALF_WAY = 2;         // phrases in a cut-short statement
+
+    // The drone moves A — F — C — G underneath, which recolours the theme as
+    // i, VI, III and VII of A minor without a single note of it changing.
+    const DRONE_ROOTS = [45, 41, 48, 43];
+
+    const WOBBLE_HZ = 9;        // visual buzz of a bowed string; the pitch is in the voice
     const SEGMENTS = 18;        // polyline samples per string
-    const MIN_VELOCITY = 0.12;  // below this it was a brush, not a pluck
 
-    const PLUCKS_BEFORE_OFFER = 2;  // plucks before the sound invitation appears
-    const MASTER_GAIN = 0.16;       // quiet by design
-    const MAX_VOICES = 8;
+    const BOW_IDLE = 30000;     // ms before a silent bow voice is torn down
+    const BOW_GAIN = 0.5;
+
+    // The hall, and the violin playing itself inside it.
+    const HALL_SECONDS = 3.6;
+    const HALL_DECAY = 2.4;
+    const HALL_MIX = 1.1;       // a unit-energy IR averages |H| ~0.8, so this is wet ~= dry
+    const DRONE_GAIN = 0.11;
+    const DRONE_GLIDE = 1.6;        // s to slide between roots
+    // The theme, played slowly and softly. Notes overlap a little, which in a
+    // hall this size is what legato is.
+    const THEME_PEAK = [0.24, 0.38];
+    const BEAT = 60000 / 110;           // ms; the theme is around 110bpm
+    const THEME_RUBATO = [0.96, 1.05];  // whole-statement tempo, drawn fresh each time
+    const THEME_DRIFT = 45;             // ms of give on each onset, so it is not a grid
+    const THEME_BREATH = 520;           // ms of extra air between phrases
+    const THEME_REST = [9000, 16000];   // ms of silence between statements — most of the time it is quiet
+    const THEME_LEAD_IN = 2400;         // ms before it starts at all
+    const UNDERNOTE_CHANCE = 0.4;       // a held note beneath a statement
+    const CUT_SHORT_EVERY = 3;          // every third statement is left unfinished
+    const CHORD_LENGTH = [21000, 34000];
+
+    const OFFER_DELAY = 5200;       // ms before the sound control appears
+    const MASTER_GAIN = 0.13;       // quiet by design
     const SOUND_KEY = 'silk-sound';
-
-    const STILL_DELAY = 4000;   // ms of stillness before the threads converge
-    const STILL_RAMP = 1200;
 
     const SCENERY_FLOOR = 0.22; // how much scenery survives mid-page
 
@@ -52,15 +84,6 @@
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
-
-    // Idle strings live behind the sections, which are nearly opaque — so a
-    // string being played would vanish the moment you scrolled off the hero.
-    // This second canvas sits over the content and carries only the strings
-    // that are actually moving. Subtle at rest, legible when you touch it.
-    const stringCanvas = document.createElement('canvas');
-    stringCanvas.id = 'silk-strings';
-    stringCanvas.setAttribute('aria-hidden', 'true');
-    const stringCtx = stringCanvas.getContext('2d', { alpha: true });
 
     // The skyline never changes shape between resizes, so it is rendered once and
     // blitted with a parallax offset instead of being re-pathed every frame.
@@ -81,12 +104,13 @@
     let roots = [];
     let strands = [];
     let palette = null;
-    let settledMote = null;
 
-    const pointer = { x: -9999, y: -9999, px: -9999, active: false, lastMove: 0 };
-    let stillness = 0;
-    let arpeggio = null;
-    let pluckCount = 0;
+    const voices = { notes: [], chordAt: 0, chord: -1, drone: null };
+    const theme = {
+        phrase: 0, note: 0, nextAt: 0, statements: 0,
+        resting: true, peak: 0.3, tempo: 1, full: true
+    };
+    let offerAt = 0;
     let soundToggle = null;
     let rafId = null;
     let running = false;
@@ -348,9 +372,38 @@
 
     // ----------------------------------------------------------------- layers
 
-    // ------------------------------------------------------------------ harp
+    function drawWash(now, scrollY) {
+        if (washFrame % 6 === 0) {
+            const w = washCanvas.width;
+            const h = washCanvas.height;
+            washCtx.clearRect(0, 0, w, h);
 
-    const audio = { ctx: null, input: null, enabled: false, buffers: new Map(), voices: 0 };
+            const blobs = [
+                { color: palette.wash1, fx: 0.22, fy: 0.3, r: 0.85, depth: 0.1, speed: 0.00007 },
+                { color: palette.wash2, fx: 0.78, fy: 0.62, r: 0.7, depth: 0.25, speed: 0.00011 },
+                { color: palette.wash3, fx: 0.5, fy: 0.95, r: 1.1, depth: 0.45, speed: 0.00005 }
+            ];
+
+            blobs.forEach((blob, i) => {
+                const drift = Math.sin(now * blob.speed + i * 2.1) * 0.06;
+                const cx = (blob.fx + drift) * w;
+                const parallax = ((scrollY * blob.depth) % (h * 2)) / 2;
+                const cy = (blob.fy * h) - parallax * 0.5;
+                const radius = blob.r * Math.max(w, h);
+                const gradient = washCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                gradient.addColorStop(0, rgba(blob.color, 1));
+                gradient.addColorStop(1, rgba(blob.color, 0));
+                washCtx.fillStyle = gradient;
+                washCtx.fillRect(0, 0, w, h);
+            });
+        }
+        washFrame += 1;
+        ctx.drawImage(washCanvas, 0, 0, W, H);
+    }
+
+    // ---------------------------------------------------------------- violin
+
+    const audio = { ctx: null, input: null, enabled: false };
 
     function midiToFreq(midi) {
         return 440 * Math.pow(2, (midi - 69) / 12);
@@ -359,28 +412,34 @@
     // Karplus-Strong: a noise burst circulating through a delay line one period
     // long, averaged with its neighbour on every lap so the high partials die
     // first — which is what makes a plucked string sound plucked.
-    function renderPluck(audioCtx, freq) {
+    // Decaying noise is a perfectly good impulse response, and a convolution
+    // does more for this than any other twenty lines here: without a hall the
+    // violin is inside your head rather than at the far end of somewhere large.
+    //
+    // The tail is polynomial rather than the more obvious exponential, and there
+    // is no pre-delay, because a finite noise IR is also a random comb filter:
+    // measured across the eight string pitches, this shape varies the wet level
+    // by 2.3x, while exp(-4.5t) varies it by 5.4x and a pre-delay pushes it past
+    // 10x — which is loud notes and dry notes rather than a room. Normalised to
+    // unit energy so the wet level does not depend on the length or the decay.
+    function makeHall(audioCtx) {
         const rate = audioCtx.sampleRate;
-        const period = Math.max(2, Math.round(rate / freq));
-        const length = Math.round(rate * 2.4);
-        const buffer = audioCtx.createBuffer(1, length, rate);
-        const data = buffer.getChannelData(0);
+        const length = Math.round(rate * HALL_SECONDS);
+        const impulse = audioCtx.createBuffer(2, length, rate);
 
-        // A softened burst. Raw white noise reads as a snare, not a string.
-        let last = 0;
-        for (let i = 0; i < period; i += 1) {
-            last = last * 0.6 + (Math.random() * 2 - 1) * 0.4;
-            data[i] = last;
+        for (let channel = 0; channel < 2; channel += 1) {
+            const data = impulse.getChannelData(channel);
+            let energy = 0;
+            for (let i = 0; i < length; i += 1) {
+                const tail = Math.pow(1 - i / length, HALL_DECAY);
+                const value = (Math.random() * 2 - 1) * tail;
+                data[i] = value;
+                energy += value * value;
+            }
+            const scale = energy > 0 ? 1 / Math.sqrt(energy) : 1;
+            for (let i = 0; i < length; i += 1) data[i] *= scale;
         }
-        for (let i = period; i < length; i += 1) {
-            data[i] = (data[i - period] + data[i - period + 1]) * 0.5 * 0.9972;
-        }
-        // Fade the tail so the buffer never ends on a step.
-        const fade = Math.round(rate * 0.4);
-        for (let i = 0; i < fade; i += 1) {
-            data[length - 1 - i] *= i / fade;
-        }
-        return buffer;
+        return impulse;
     }
 
     function ensureAudio() {
@@ -392,61 +451,319 @@
         const master = audioCtx.createGain();
         master.gain.value = MASTER_GAIN;
 
-        // A lowpass and a short feedback delay, so a pluck sounds like it
-        // happened somewhere rather than in your skull.
         const tone = audioCtx.createBiquadFilter();
         tone.type = 'lowpass';
         tone.frequency.value = 3200;
 
-        const delay = audioCtx.createDelay(0.5);
-        delay.delayTime.value = 0.21;
-        const feedback = audioCtx.createGain();
-        feedback.gain.value = 0.22;
-        const wet = audioCtx.createGain();
-        wet.gain.value = 0.3;
+        const hall = audioCtx.createConvolver();
+        hall.buffer = makeHall(audioCtx);
+        const hallSend = audioCtx.createGain();
+        hallSend.gain.value = HALL_MIX;
+
+        // Three bowed notes, a drone and a pizzicato can land together. Rather
+        // than keeping the master low enough for that to be impossible, cap it.
+        const limiter = audioCtx.createDynamicsCompressor();
+        limiter.threshold.value = -6;
+        limiter.knee.value = 0;
+        limiter.ratio.value = 20;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.25;
 
         tone.connect(master);
-        tone.connect(delay);
-        delay.connect(feedback);
-        feedback.connect(delay);
-        delay.connect(wet);
-        wet.connect(master);
-        master.connect(audioCtx.destination);
+        tone.connect(hallSend);
+        hallSend.connect(hall);
+        hall.connect(master);
+        master.connect(limiter);
+        limiter.connect(audioCtx.destination);
 
         audio.ctx = audioCtx;
         audio.input = tone;
         return audioCtx;
     }
 
-    function playPluck(string, velocity) {
-        if (!audio.enabled) return;
+    // Two detuned sawtooths through a lowpass is the oldest bowed-string trick
+    // there is, and it still works: the detuning gives the pair its shimmer and
+    // the filter does the job of the body. The cutoff rides the bow speed, so a
+    // faster stroke is brighter as well as louder — which is most of what makes
+    // bowing sound like bowing. Built lazily, once, per string actually played.
+    function bowVoice(string) {
+        if (string.bow) return string.bow;
         const audioCtx = ensureAudio();
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        if (audio.voices >= MAX_VOICES) return;   // a strum, not a pile-up
+        if (!audioCtx) return null;
 
-        let buffer = audio.buffers.get(string.midi);
-        if (!buffer) {
-            buffer = renderPluck(audioCtx, midiToFreq(string.midi));
-            audio.buffers.set(string.midi, buffer);
+        const freq = midiToFreq(string.midi);
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0;
+
+        const body = audioCtx.createBiquadFilter();
+        body.type = 'lowpass';
+        body.frequency.value = 900;
+        body.Q.value = 0.9;
+
+        const a = audioCtx.createOscillator();
+        a.type = 'sawtooth';
+        a.frequency.value = freq;
+        const b = audioCtx.createOscillator();
+        b.type = 'sawtooth';
+        b.frequency.value = freq;
+        b.detune.value = 8;
+
+        // A little vibrato, or it sounds like a synth pad rather than a player.
+        const vibrato = audioCtx.createOscillator();
+        vibrato.type = 'sine';
+        vibrato.frequency.value = 5.4;
+        const vibratoDepth = audioCtx.createGain();
+        vibratoDepth.gain.value = 11;   // cents
+        vibrato.connect(vibratoDepth);
+        vibratoDepth.connect(a.detune);
+        vibratoDepth.connect(b.detune);
+
+        a.connect(body);
+        b.connect(body);
+        body.connect(gain);
+        gain.connect(audio.input);
+        a.start();
+        b.start();
+        vibrato.start();
+
+        // Held so the voice can be torn down later; three oscillators per string
+        // left running for the life of the page would add up.
+        string.bow = { gain, body, nodes: [a, b, vibrato], idleSince: 0 };
+        return string.bow;
+    }
+
+    // setTargetAtTime rather than a scheduled envelope: the bow is driven
+    // continuously by the cursor, so it needs to chase a moving target without
+    // clicking or accumulating scheduled events.
+    function setBow(string, amount) {
+        if (!audio.enabled) return;
+        if (!string.bow && amount <= 0) return;   // never build a voice to silence it
+        const voice = bowVoice(string);
+        if (!voice || !audio.ctx) return;
+
+        const at = audio.ctx.currentTime;
+        voice.idleSince = amount > 0 ? 0 : performance.now();
+        voice.gain.gain.setTargetAtTime(amount * BOW_GAIN, at, amount > 0 ? 0.045 : 0.1);
+        voice.body.frequency.setTargetAtTime(700 + amount * 2300, at, 0.07);
+    }
+
+    function stopBow(string) {
+        string.autoAmount = 0;
+        setBow(string, 0);
+        if (string.bow) string.bow.idleSince = performance.now();
+    }
+
+    // A voice that has been quiet for a while gives its oscillators back.
+    function reapBow(string, now) {
+        const voice = string.bow;
+        if (!voice || string.autoAmount > 0 || !voice.idleSince || now - voice.idleSince < BOW_IDLE) return;
+        for (const node of voice.nodes) {
+            try { node.stop(); } catch (error) { /* already stopped */ }
+        }
+        string.bow = null;
+    }
+
+    function silenceAllBows() {
+        for (const string of threads) stopBow(string);
+    }
+
+    // ------------------------------------------------------- it plays itself
+
+    function between(range) {
+        return range[0] + Math.random() * (range[1] - range[0]);
+    }
+
+    // Smoothstep, so notes swell and fall away instead of ramping.
+    function ease(x) {
+        return x * x * (3 - 2 * x);
+    }
+
+    // Two saws an octave apart under a low filter: not a violin, the room.
+    function droneVoice() {
+        if (voices.drone) return voices.drone;
+        const audioCtx = ensureAudio();
+        if (!audioCtx) return null;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0;
+        const body = audioCtx.createBiquadFilter();
+        body.type = 'lowpass';
+        body.frequency.value = 420;
+        body.Q.value = 0.7;
+
+        const a = audioCtx.createOscillator();
+        a.type = 'sawtooth';
+        const b = audioCtx.createOscillator();
+        b.type = 'sawtooth';
+        b.detune.value = -6;
+
+        a.connect(body);
+        b.connect(body);
+        body.connect(gain);
+        gain.connect(audio.input);
+        a.start();
+        b.start();
+
+        voices.drone = { gain, a, b };
+        return voices.drone;
+    }
+
+    // The roots glide rather than cut, so the harmony turns over underneath
+    // without anything announcing itself.
+    function setChord(index) {
+        voices.chord = index;
+        if (!audio.enabled) return;
+        const voice = droneVoice();
+        if (!voice || !audio.ctx) return;
+
+        const root = DRONE_ROOTS[((index % DRONE_ROOTS.length) + DRONE_ROOTS.length) % DRONE_ROOTS.length];
+        const at = audio.ctx.currentTime;
+        voice.a.frequency.setTargetAtTime(midiToFreq(root), at, DRONE_GLIDE);
+        voice.b.frequency.setTargetAtTime(midiToFreq(root + 12), at, DRONE_GLIDE);
+        voice.gain.gain.setTargetAtTime(DRONE_GAIN, at, 2.5);
+    }
+
+    function silenceDrone() {
+        if (!voices.drone || !audio.ctx) return;
+        voices.drone.gain.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.6);
+    }
+
+    // Index into voices.notes for a string already sounding, or -1.
+    function findNote(index) {
+        for (let i = 0; i < voices.notes.length; i += 1) {
+            if (voices.notes[i].index === index) return i;
+        }
+        return -1;
+    }
+
+    function endNote(position) {
+        const note = voices.notes[position];
+        voices.notes.splice(position, 1);
+        const string = threads[note.index];
+        if (!string) return;
+        string.autoAmount = 0;
+        setBow(string, 0);
+    }
+
+    // The theme repeats a note within a phrase (E D E C), and at this tempo the
+    // first E is still sounding when the second arrives. Re-bowing from wherever
+    // the note currently is swells into it instead of dipping to silence first.
+    function startNote(now, index, peak, attack, hold, release) {
+        if (index < 0 || index >= threads.length) return;
+        const existing = findNote(index);
+        const from = existing >= 0 ? threads[index].autoAmount : 0;
+        if (existing >= 0) voices.notes.splice(existing, 1);
+        voices.notes.push({ index, start: now, from, peak, attack, hold, release });
+    }
+
+    // Returns -1 once the note is spent.
+    function noteAmount(note, now) {
+        const age = now - note.start;
+        if (age < note.attack) return note.from + ease(age / note.attack) * (note.peak - note.from);
+        const sustained = note.attack + note.hold;
+        if (age < sustained) return note.peak;
+        const fading = (age - sustained) / note.release;
+        return fading >= 1 ? -1 : ease(1 - fading) * note.peak;
+    }
+
+    function stopVoices() {
+        for (let i = voices.notes.length - 1; i >= 0; i -= 1) endNote(i);
+        silenceDrone();
+    }
+
+    // A bow takes a moment to grip, but a half-beat note has no moment to spare,
+    // so the envelope is cut from the note's own length rather than fixed. The
+    // release always outlasts the next onset, which is what makes it legato.
+    function envelope(length) {
+        return [
+            clamp(length * 0.3, 90, 320),
+            length * 0.55,
+            length * 0.9 + 500
+        ];
+    }
+
+    // One note of the theme per call, with the phrasing around it: a breath
+    // between phrases, a rest between statements, and every third statement
+    // stopped half way so it never settles into a loop.
+    function advanceTheme(now) {
+        if (now < theme.nextAt) return;
+
+        if (theme.resting) {
+            theme.resting = false;
+            theme.phrase = 0;
+            theme.note = 0;
+            theme.peak = between(THEME_PEAK);
+            theme.tempo = between(THEME_RUBATO);
+            theme.full = theme.statements % CUT_SHORT_EVERY !== CUT_SHORT_EVERY - 1;
+            theme.statements += 1;
+
+            // Something held underneath, now and then, so the theme has a floor.
+            if (Math.random() < UNDERNOTE_CHANCE) {
+                startNote(now, Math.random() < 0.5 ? A3 : E3,
+                    theme.peak * 0.5, 1700, 5200, 2800);
+            }
         }
 
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-        const gain = audioCtx.createGain();
-        gain.gain.value = clamp(velocity, 0.1, 1) * 0.9;
-        source.connect(gain);
-        gain.connect(audio.input);
-        audio.voices += 1;
-        source.onended = () => { audio.voices = Math.max(0, audio.voices - 1); };
-        source.start();
+        const phrase = THEME[theme.phrase];
+        const [index, beats] = phrase[theme.note];
+        const length = beats * BEAT * theme.tempo;
+        const [attack, hold, release] = envelope(length);
+        startNote(now, index, theme.peak, attack, hold, release);
+        theme.note += 1;
+        theme.nextAt = now + length + (Math.random() - 0.5) * THEME_DRIFT;
+
+        if (theme.note < phrase.length) return;
+
+        theme.note = 0;
+        theme.phrase += 1;
+        theme.nextAt += THEME_BREATH;
+        if (theme.phrase >= (theme.full ? THEME.length : HALF_WAY)) {
+            theme.phrase = 0;
+            theme.resting = true;
+            theme.nextAt = now + between(THEME_REST);
+        }
+    }
+
+    function updateVoices(now, delta) {
+        if (REDUCED_MOTION.matches) {
+            if (voices.notes.length) stopVoices();
+            return;
+        }
+
+        if (voices.chord < 0 || now >= voices.chordAt) {
+            setChord(voices.chord + 1);
+            voices.chordAt = now + between(CHORD_LENGTH);
+        }
+
+        if (!theme.nextAt) theme.nextAt = now + THEME_LEAD_IN;
+        advanceTheme(now);
+
+        for (let i = voices.notes.length - 1; i >= 0; i -= 1) {
+            const note = voices.notes[i];
+            const string = threads[note.index];
+            if (!string) {
+                voices.notes.splice(i, 1);
+                continue;
+            }
+            const amount = noteAmount(note, now);
+            if (amount < 0) {
+                endNote(i);
+                continue;
+            }
+            string.autoAmount = amount;
+            string.wobble += (delta / 1000) * WOBBLE_HZ * Math.PI * 2;
+            setBow(string, amount);
+        }
     }
 
     // ----------------------------------------------------------------- layers
 
     function buildThreads() {
         const random = makeRandom(20260605);
-        const count = SMALL_SCREEN.matches ? 6 : THREAD_COUNT;
+        // Every note of the theme is a string, so the count is the tuning, on
+        // any screen. A phone gets fainter strings instead of fewer.
+        const count = TUNING.length;
+        const fade = SMALL_SCREEN.matches ? 0.7 : 1;
         const previous = threads;
         threads = Array.from({ length: count }, (_, i) => {
             const x = ((i + 0.5) / count) * W + (random() - 0.5) * (W / count) * 0.45;
@@ -454,191 +771,54 @@
             return {
                 baseX: x,
                 x: x,
-                midi: TUNING[Math.min(i, TUNING.length - 1)],
+                midi: TUNING[i],
                 width: 0.7 + random() * 0.6,
-                alpha: 0.24 + random() * 0.44,
+                alpha: (0.24 + random() * 0.44) * fade,
                 swayAmp: 7 + random() * 14,
                 swaySpeed: 0.00016 + random() * 0.00022,
                 phase: random() * Math.PI * 2,
                 lit: random() < 0.18,
-                // Play state, carried across a resize so a ringing string keeps ringing.
-                held: false,
-                holdT: 0.5,
-                offset: 0,
-                amp: old ? old.amp : 0,
-                ring: old ? old.ring : 0,
+                // Carried across a resize: rebuilding a bow voice would both cut
+                // the note it is in the middle of and leak its oscillators.
+                autoAmount: old ? old.autoAmount : 0,
+                bow: old ? old.bow : null,
                 wobble: old ? old.wobble : 0
             };
         });
     }
 
-    // While held, a string is a tent peaked where the cursor holds it. Once
-    // released it decays through its first three modes, weighted the way an
-    // ideal string's are for a pluck at that point — so a pluck near the end
-    // sounds and looks brighter and thinner than one at the middle.
-    function stringDisplacement(string, t) {
-        const h = string.holdT;
-        if (string.held) {
-            return string.offset * (t < h ? t / h : (1 - t) / (1 - h));
-        }
-        if (string.ring <= 0.001) return 0;
-        const w = string.wobble;
-        const motion =
-            Math.sin(Math.PI * h) * Math.sin(Math.PI * t) * Math.cos(w) +
-            (Math.sin(2 * Math.PI * h) / 4) * Math.sin(2 * Math.PI * t) * Math.cos(w * 2) +
-            (Math.sin(3 * Math.PI * h) / 9) * Math.sin(3 * Math.PI * t) * Math.cos(w * 3);
-        return string.amp * string.ring * motion;
-    }
-
-    function release(string) {
-        const velocity = Math.abs(string.offset) / MAX_PULL;
-        string.held = false;
-        string.amp = string.offset;
-        string.offset = 0;
-        string.wobble = 0;
-
-        if (velocity > MIN_VELOCITY) {
-            string.ring = 1;
-            playPluck(string, velocity);
-            countPluck();
-        } else {
-            string.ring = velocity;   // barely brushed — a twitch, no note
-        }
-    }
-
-    function updateStrings(now, delta, interactive) {
-        // A parked cursor must not hold a string open forever.
-        const moving = pointer.active && now - pointer.lastMove < HOLD_TIMEOUT;
-        const playable = interactive && !SMALL_SCREEN.matches;
-
-        for (const string of threads) {
-            const sway = Math.sin(now * string.swaySpeed + string.phase) * string.swayAmp;
-            string.x = string.baseX + sway;
-
-            if (string.held) {
-                const reach = pointer.x - string.x;
-                string.holdT = clamp((pointer.y + 40) / (H + 80), 0.05, 0.95);
-                string.offset = clamp(reach, -MAX_PULL, MAX_PULL);
-                // Dragged past its limit, or the cursor went quiet: let it go.
-                if (!playable || !pointer.active || !moving || Math.abs(reach) >= MAX_PULL) {
-                    release(string);
-                }
-            } else if (playable && moving) {
-                // Test the whole pointer segment, not just where it landed — a
-                // fast strum covers more than CATCH px in a single frame.
-                const prev = pointer.px - string.x;
-                const curr = pointer.x - string.x;
-                const crossed = prev * curr <= 0 && Math.abs(pointer.x - pointer.px) > 0.5;
-                if (crossed || Math.abs(curr) < CATCH) {
-                    string.held = true;
-                    string.ring = 0;
-                    string.offset = clamp(curr, -MAX_PULL, MAX_PULL);
-                    string.holdT = clamp((pointer.y + 40) / (H + 80), 0.05, 0.95);
-                }
-            }
-
-            if (!string.held && string.ring > 0) {
-                string.wobble += (delta / 1000) * WOBBLE_HZ * Math.PI * 2;
-                string.ring = Math.max(0, string.ring - delta / RING_DECAY);
-            }
-        }
-    }
-
-    // The reward for standing still: the three strings nearest the cursor pluck
-    // themselves, lowest first.
-    function updateArpeggio(now) {
-        if (stillness < 1 || !pointer.active) {
-            arpeggio = null;
-            return;
-        }
-        if (!arpeggio) {
-            const queue = threads
-                .map((string, i) => ({ i, distance: Math.abs(string.x - pointer.x) }))
-                .sort((a, b) => a.distance - b.distance)
-                .slice(0, 3)
-                .map((entry) => entry.i)
-                .sort((a, b) => a - b);
-            arpeggio = { queue, next: now + 240 };
-        }
-        while (arpeggio.queue.length && now >= arpeggio.next) {
-            const string = threads[arpeggio.queue.shift()];
-            arpeggio.next = now + 330;
-            if (!string || string.held) continue;
-            string.holdT = 0.5;
-            string.amp = 15;
-            string.ring = 0.75;
-            string.wobble = 0;
-            playPluck(string, 0.28);
-        }
-    }
-
-    function tracePath(target, string) {
-        target.beginPath();
-        for (let s = 0; s <= SEGMENTS; s += 1) {
-            const t = s / SEGMENTS;
-            target.lineTo(string.x + stringDisplacement(string, t), -40 + t * (H + 80));
-        }
-        target.stroke();
-    }
-
-    function stringEnergy(string) {
-        return string.held ? Math.abs(string.offset) / MAX_PULL : string.ring;
+    // A bowed string holds one arc and buzzes, so the whole shape is the first
+    // mode scaled by how hard it is being bowed.
+    function stringDisplacement(string) {
+        return Math.sin(string.wobble) * 14 * string.autoAmount;
     }
 
     function drawThreads() {
         for (const string of threads) {
-            const energy = stringEnergy(string);
-            const color = energy > 0.01 || string.lit ? palette.glow : palette.thread;
-            const alpha = string.alpha * (string.lit ? 0.5 : 1) + energy * 0.45;
+            const energy = string.autoAmount;
+            const sounding = energy > 0.01;
+            const color = sounding || string.lit ? palette.glow : palette.thread;
+            const alpha = string.alpha * (string.lit ? 0.5 : 1) + energy * 0.5;
 
             ctx.strokeStyle = rgba(color, Math.min(alpha, 0.8));
             ctx.lineWidth = string.width + energy * 0.8;
-            tracePath(ctx, string);
+            ctx.beginPath();
+            if (sounding) {
+                const bend = stringDisplacement(string);
+                for (let i = 0; i <= SEGMENTS; i += 1) {
+                    const t = i / SEGMENTS;
+                    ctx.lineTo(string.x + bend * Math.sin(Math.PI * t), -40 + t * (H + 80));
+                }
+            } else {
+                // A silent string is straight, so it costs two points.
+                ctx.moveTo(string.x, -40);
+                ctx.lineTo(string.x, H + 40);
+            }
+            ctx.stroke();
         }
     }
 
     // Over the content: only what is moving, and only as brightly as it is moving.
-    function drawLiveStrings() {
-        if (!stringCtx) return;
-        stringCtx.clearRect(0, 0, W, H);
-
-        for (const string of threads) {
-            const energy = stringEnergy(string);
-            if (energy <= 0.02) continue;
-            stringCtx.strokeStyle = rgba(palette.glow, Math.min(energy * 0.75, 0.6));
-            stringCtx.lineWidth = string.width + energy * 0.8;
-            tracePath(stringCtx, string);
-        }
-    }
-
-    // The reward for standing still: one amber mote settles on the cursor.
-    function drawSettledMote(now) {
-        if (stillness <= 0.01 || !pointer.active) {
-            settledMote = null;
-            return;
-        }
-        if (!settledMote) {
-            settledMote = { x: pointer.x, y: pointer.y - 60 };
-        }
-        settledMote.x += (pointer.x - settledMote.x) * 0.04;
-        settledMote.y += (pointer.y - settledMote.y) * 0.04;
-
-        const breath = 0.7 + 0.3 * Math.sin(now * 0.0022);
-        const radius = 26 * stillness * breath;
-        const gradient = ctx.createRadialGradient(settledMote.x, settledMote.y, 0, settledMote.x, settledMote.y, radius);
-        gradient.addColorStop(0, rgba(palette.glow, 0.5 * stillness));
-        gradient.addColorStop(1, rgba(palette.glow, 0));
-        ctx.fillStyle = gradient;
-        ctx.fillRect(settledMote.x - radius, settledMote.y - radius, radius * 2, radius * 2);
-
-        ctx.fillStyle = rgba(palette.glow, 0.9 * stillness);
-        ctx.beginPath();
-        ctx.arc(settledMote.x, settledMote.y, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    // Scenery is full strength where the page begins and ends, and recedes in
-    // the middle so it never fights the body copy over the section veils.
     function sceneryStrength(scrollY) {
         const hero = document.getElementById('home');
         const heroHeight = hero ? hero.offsetHeight : H;
@@ -652,7 +832,7 @@
         return (SCENERY_FLOOR + (1 - SCENERY_FLOOR) * Math.max(nearTop, nearBottom)) * peak;
     }
 
-    function render(now, interactive, delta) {
+    function render(now) {
         const scrollY = window.scrollY || 0;
         const scenery = sceneryStrength(scrollY);
 
@@ -671,8 +851,6 @@
 
         drawHanging(now, scenery);
         drawThreads();
-        if (interactive) drawSettledMote(now);
-        drawLiveStrings();
     }
 
     // ------------------------------------------------------------- lifecycle
@@ -681,7 +859,6 @@
         buildThreads();
         buildShafts();
         buildHangingElements();
-        settledMote = null;
     }
 
     function resize() {
@@ -692,10 +869,6 @@
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        stringCanvas.width = canvas.width;
-        stringCanvas.height = canvas.height;
-        if (stringCtx) stringCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         sceneryCanvas.width = canvas.width;
         sceneryCanvas.height = canvas.height;
@@ -715,16 +888,11 @@
         const delta = Math.min(lastFrame ? now - lastFrame : 16, 50);
         lastFrame = now;
 
-        const idle = pointer.active && now - pointer.lastMove > STILL_DELAY;
-        if (idle) {
-            stillness = Math.min(1, stillness + delta / STILL_RAMP);
-        } else {
-            stillness = Math.max(0, stillness - delta / 220);
-        }
+        if (!offerAt) offerAt = now + OFFER_DELAY;
+        else if (now >= offerAt) revealToggle();
 
-        updateStrings(now, delta, true);
-        updateArpeggio(now);
-        render(now, true, delta);
+        updateVoices(now, delta);
+        render(now);
         rafId = requestAnimationFrame(frame);
     }
 
@@ -744,16 +912,12 @@
     }
 
     function paintStaticFrame() {
-        stillness = 0;
-        pointer.active = false;
-        arpeggio = null;
         for (const string of threads) {
-            string.held = false;
-            string.ring = 0;
-            string.offset = 0;
+            string.autoAmount = 0;
+            stopBow(string);
         }
-        updateStrings(performance.now(), 16, false);
-        render(performance.now(), false, 16);
+        stopVoices();
+        render(performance.now());
     }
 
     // ------------------------------------------------------------ the offer
@@ -777,24 +941,16 @@
     function setSoundLabel() {
         if (!soundToggle) return;
         const label = soundToggle.querySelector('.silk-sound-label');
-        if (label) label.textContent = audio.enabled ? 'harp on' : 'the background is a harp';
+        if (label) label.textContent = audio.enabled ? 'violin on' : 'the background is a violin';
         soundToggle.setAttribute('aria-pressed', audio.enabled ? 'true' : 'false');
         soundToggle.setAttribute(
             'aria-label',
-            audio.enabled ? 'Turn the background harp off' : 'Turn the background harp on'
+            audio.enabled ? 'Turn the background violin off' : 'Turn the background violin on'
         );
     }
 
     function revealToggle() {
         if (soundToggle) soundToggle.classList.add('is-visible');
-    }
-
-    // The invitation only appears once somebody has plucked a string. If they
-    // never touch it, they are never asked.
-    function countPluck() {
-        if (pluckCount > PLUCKS_BEFORE_OFFER) return;
-        pluckCount += 1;
-        if (pluckCount >= PLUCKS_BEFORE_OFFER) revealToggle();
     }
 
     function buildSoundToggle() {
@@ -812,6 +968,8 @@
             storePreference(audio.enabled);
             setSoundLabel();
             if (!audio.enabled) {
+                stopVoices();
+                silenceAllBows();
                 if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend();
                 return;
             }
@@ -819,14 +977,25 @@
             // a note, so turning it on tells you what you turned on.
             ensureAudio();
             if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
-            const string = threads[Math.floor(threads.length / 2)];
-            if (string) playPluck(string, 0.34);
+            // Open the hall, and start the theme from the top rather than from
+            // wherever it had silently got to.
+            setChord(Math.max(voices.chord, 0));
+            theme.resting = true;
+            theme.nextAt = performance.now() + 900;
         });
 
-        // Somebody who already said yes keeps the control in view.
+        // Somebody who already said yes keeps the control in view. Their
+        // AudioContext still has to wait for a real gesture, though — a
+        // pointermove does not count, so the first pluck would be silent.
         if (storedPreference()) {
             audio.enabled = true;
             revealToggle();
+            const unlock = () => {
+                ensureAudio();
+                if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
+            };
+            window.addEventListener('pointerdown', unlock, { once: true });
+            window.addEventListener('keydown', unlock, { once: true });
         }
         setSoundLabel();
         document.body.appendChild(soundToggle);
@@ -835,7 +1004,6 @@
     function mount() {
         if (canvas.isConnected) return;
         document.body.insertBefore(canvas, document.body.firstChild);
-        document.body.appendChild(stringCanvas);
         buildSoundToggle();
     }
 
@@ -861,27 +1029,14 @@
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             stop();
+            stopVoices();
+            silenceAllBows();
             if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend();
         } else {
             if (audio.ctx && audio.enabled && audio.ctx.state === 'suspended') audio.ctx.resume();
             if (!REDUCED_MOTION.matches) start();
         }
     });
-
-    if (!SMALL_SCREEN.matches) {
-        window.addEventListener('pointermove', (event) => {
-            if (event.pointerType === 'touch') return;
-            pointer.px = pointer.active ? pointer.x : event.clientX;
-            pointer.x = event.clientX;
-            pointer.y = event.clientY;
-            pointer.active = true;
-            pointer.lastMove = performance.now();
-        }, { passive: true });
-
-        window.addEventListener('pointerleave', () => {
-            pointer.active = false;
-        });
-    }
 
     function applyMotionPreference() {
         if (REDUCED_MOTION.matches) {
