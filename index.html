@@ -23,7 +23,7 @@
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
@@ -81,7 +81,7 @@
                         full: "0.75rem"
                     },
                     fontFamily: {
-                        headline: ["Space Grotesk"],
+                        headline: ["Cormorant Garamond"],
                         body: ["Inter"],
                         label: ["Inter"]
                     }
@@ -113,7 +113,7 @@
             --theme-on-background: #152422;
             --theme-on-surface: #1f302d;
             --theme-on-surface-variant: #4a5551;
-            --theme-outline: #636b64;
+            --theme-outline: #565d55;
             --theme-outline-variant: #a3a89d;
             --theme-outline-variant-rgb: 163 168 157;
             --theme-primary: #246259;
@@ -148,9 +148,9 @@
             --theme-body-text: var(--theme-on-background);
             --theme-nav-bg: rgba(251, 250, 245, 0.82);
             --theme-nav-shadow: rgba(21, 36, 34, 0.08);
-            --theme-footer-bg: #eeece2;
+            --theme-footer-bg: rgba(238, 236, 226, 0.93);
             --theme-footer-border: rgba(163, 168, 157, 0.35);
-            --theme-footer-text: #636b64;
+            --theme-footer-text: #565d55;
             --theme-glass-panel: rgba(251, 250, 245, 0.78);
             --theme-glass-card: rgba(251, 250, 245, 0.85);
             --theme-chip-bg: rgba(238, 236, 226, 0.95);
@@ -158,7 +158,7 @@
             --theme-chip-border: rgba(163, 168, 157, 0.4);
             --theme-project-visual-bg: #eeece2;
             --theme-rk-card-bg: #fbfaf5;
-            --theme-rk-desc: #636b64;
+            --theme-rk-desc: #565d55;
             --theme-rk-desc-hover: #4a5551;
             --theme-rk-arch-text: #5a6159;
             --theme-rk-arch-border: #c9ccc0;
@@ -232,10 +232,14 @@
             --silk-wash-2: rgba(180, 118, 42, 0.07);
             --silk-wash-3: rgba(21, 36, 34, 0.05);
             --silk-thread: rgba(31, 48, 45, 0.30);
-            --silk-mote: rgba(74, 85, 81, 0.40);
-            --silk-glow: rgba(180, 118, 42, 0.55);
-            --theme-section-veil: rgba(244, 242, 234, 0.84);
-            --theme-section-veil-alt: rgba(238, 236, 226, 0.88);
+            --silk-glow: rgba(140, 90, 24, 0.55);
+            /* Silhouette scenery: ink on paper in the light theme. */
+            --silk-near: rgba(36, 50, 46, 0.88);
+            --silk-far: rgba(74, 92, 87, 0.38);
+            --silk-shaft: rgba(198, 160, 94, 0.17);
+            --silk-dust: rgba(120, 96, 52, 0.55);
+            --theme-section-veil: rgba(244, 242, 234, 0.94);
+            --theme-section-veil-alt: rgba(238, 236, 226, 0.95);
         }
 
         html.dark {
@@ -294,7 +298,7 @@
             --theme-body-text: var(--theme-on-background);
             --theme-nav-bg: rgba(6, 20, 23, 0.78);
             --theme-nav-shadow: rgba(4, 30, 28, 0.25);
-            --theme-footer-bg: #050f11;
+            --theme-footer-bg: rgba(5, 15, 17, 0.74);
             --theme-footer-border: rgba(68, 74, 71, 0.5);
             --theme-footer-text: #8f9088;
             --theme-glass-panel: rgba(20, 44, 48, 0.72);
@@ -376,8 +380,12 @@
             --silk-wash-2: rgba(224, 163, 79, 0.09);
             --silk-wash-3: rgba(6, 20, 23, 0.55);
             --silk-thread: rgba(232, 226, 212, 0.26);
-            --silk-mote: rgba(232, 226, 212, 0.40);
             --silk-glow: rgba(224, 163, 79, 0.75);
+            /* Silhouette scenery: near-black against the deep teal. */
+            --silk-near: rgba(2, 10, 11, 0.96);
+            --silk-far: rgba(6, 23, 26, 0.88);
+            --silk-shaft: rgba(226, 212, 172, 0.075);
+            --silk-dust: rgba(238, 226, 198, 0.62);
             --theme-section-veil: rgba(10, 28, 31, 0.80);
             --theme-section-veil-alt: rgba(6, 20, 23, 0.86);
         }
@@ -418,6 +426,85 @@
             position: relative;
             z-index: 1;
         }
+
+        /* The harp's one piece of chrome. It stays hidden until the visitor has
+           actually plucked a string, so nobody is offered sound they never
+           asked about. */
+        .silk-sound {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 40;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 11px 7px 9px;
+            border: 1px solid rgb(var(--theme-primary-rgb) / 0.3);
+            border-radius: 2px;
+            background-color: var(--theme-section-veil);
+            color: var(--theme-rk-desc);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(6px);
+            pointer-events: none;
+            transition: opacity 420ms ease, transform 420ms ease,
+                        border-color 200ms ease, color 200ms ease;
+        }
+        .silk-sound.is-visible {
+            opacity: 1;
+            transform: none;
+            pointer-events: auto;
+        }
+        .silk-sound:hover,
+        .silk-sound:focus-visible {
+            color: var(--theme-on-background);
+            border-color: rgb(var(--theme-primary-rgb) / 0.6);
+        }
+        .silk-sound[aria-pressed="true"] {
+            color: var(--theme-tertiary);
+            border-color: rgb(var(--theme-tertiary-rgb) / 0.55);
+        }
+        /* Three strings: the outer two are pseudo-elements, the middle one is a
+           gradient stripe on the box itself. */
+        .silk-sound-glyph {
+            position: relative;
+            width: 11px;
+            height: 13px;
+            opacity: 0.85;
+            background: linear-gradient(to right,
+                transparent calc(50% - 0.5px), currentColor calc(50% - 0.5px),
+                currentColor calc(50% + 0.5px), transparent calc(50% + 0.5px));
+        }
+        .silk-sound-glyph::before,
+        .silk-sound-glyph::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: currentColor;
+        }
+        .silk-sound-glyph::before { left: 1px; }
+        .silk-sound-glyph::after { right: 1px; }
+        .silk-sound[aria-pressed="true"] .silk-sound-glyph::before {
+            animation: silkStringRing 1.3s ease-in-out infinite;
+        }
+        .silk-sound[aria-pressed="true"] .silk-sound-glyph::after {
+            animation: silkStringRing 1.3s ease-in-out 0.3s infinite;
+        }
+        @keyframes silkStringRing {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(2.6); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .silk-sound { display: none; }
+        }
+        @media (max-width: 768px) {
+            .silk-sound { display: none; }
+        }
         /* Sections are translucent so the silk reads through them, while staying
            opaque enough that no mote ever drifts behind body copy. */
         .section-veil {
@@ -454,7 +541,22 @@
                 radial-gradient(ellipse 85% 70% at 50% 42%, transparent 35%, var(--theme-body-bg) 100%),
                 linear-gradient(180deg, color-mix(in srgb, var(--theme-body-bg) 35%, transparent) 0%, transparent 28%, transparent 72%, color-mix(in srgb, var(--theme-body-bg) 50%, transparent) 100%);
         }
-        .headline-font { font-family: 'Space Grotesk', sans-serif; }
+        .headline-font {
+            font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+            letter-spacing: 0.005em;
+        }
+        /* Inscriptional caps, reserved for the name and section titles. */
+        .display-font {
+            font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+            letter-spacing: 0.055em;
+            font-weight: 600;
+        }
+        /* Cormorant has a small x-height: headings need a size and weight bump
+           to carry the same visual weight Space Grotesk had. */
+        .headline-font.text-2xl { font-size: 1.75rem; }
+        .headline-font.text-xl { font-size: 1.45rem; }
+        h1.display-font,
+        h2.display-font { line-height: 1.12; }
         .mono-accent { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
 
         .hero-gradient {
@@ -535,6 +637,7 @@
         }
 
         .section-label {
+            position: relative;
             display: inline-block;
             border-left: 4px solid var(--accent-brutal);
             padding-left: 0.75rem;
@@ -587,7 +690,12 @@
             font-size: 9px;
             letter-spacing: 0.2em;
             color: rgba(var(--accent-warn-rgb), 0.75);
+            position: absolute;
+            top: 100%;
+            left: 0.75rem;
             margin-top: 0.35rem;
+            white-space: nowrap;
+            pointer-events: none;
             animation: transmissionFade 1.2s ease-out forwards;
         }
 
@@ -836,7 +944,7 @@
         }
 
         .impact-module .impact-value {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 1.15rem;
             font-weight: 600;
             color: var(--theme-impact-value);
@@ -1107,33 +1215,33 @@
             min-height: 0;
         }
 
+        /* Chitin notches rather than square brackets. */
         .rk-corner {
             position: absolute;
-            width: 8px;
-            height: 8px;
+            width: 13px;
+            height: 13px;
             z-index: 2;
-            border-color: rgba(var(--rk-accent-rgb), 0.4);
-            transition: width 0.28s ease, height 0.28s ease, border-color 0.28s ease;
+            background: rgba(var(--rk-accent-rgb), 0.45);
+            border: 0;
+            transition: width 0.28s ease, height 0.28s ease, background-color 0.28s ease;
         }
 
         .rk-card.project-card:hover .rk-corner {
-            width: 11px;
-            height: 11px;
-            border-color: rgba(var(--rk-accent-rgb), 0.75);
+            width: 17px;
+            height: 17px;
+            background: rgba(var(--rk-accent-rgb), 0.8);
         }
 
         .rk-corner-tl {
-            top: 5px;
-            left: 5px;
-            border-top: 1px solid;
-            border-left: 1px solid;
+            top: 4px;
+            left: 4px;
+            clip-path: polygon(0 0, 100% 0, 0 100%);
         }
 
         .rk-corner-br {
-            bottom: 5px;
-            right: 5px;
-            border-bottom: 1px solid;
-            border-right: 1px solid;
+            bottom: 4px;
+            right: 4px;
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
         }
 
         .rk-node-row {
@@ -1313,6 +1421,15 @@
                 flex-wrap: wrap;
                 max-width: none;
             }
+        }
+
+        /* Section rule, drawn as a needle: thick at the hilt, tapering to a point. */
+        .needle-rule {
+            width: 7rem;
+            height: 7px;
+            background: var(--theme-primary);
+            opacity: 0.75;
+            clip-path: polygon(0 0, 22% 0, 100% 50%, 22% 100%, 0 100%, 10% 50%);
         }
 
         /* The thesis of the whole site, no longer hiding at 0.8rem. */
@@ -1878,7 +1995,8 @@
         <filter id="section-grain" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
             <feColorMatrix type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.95  0 0 0 0 1  0 0 0 0.06 0" in="noise" result="grain"/>
-            <feBlend in="SourceGraphic" in2="grain" mode="overlay"/>
+            <feComposite in="grain" in2="SourceGraphic" operator="in" result="grainMasked"/>
+            <feBlend in="SourceGraphic" in2="grainMasked" mode="overlay"/>
         </filter>
     </defs>
 </svg>
@@ -1886,15 +2004,15 @@
 <!-- Top Nav -->
 <nav id="top-nav" class="nav-brutal fixed top-0 w-full z-50 backdrop-blur-xl border-b-2 border-outline-variant/30">
     <div class="flex justify-between items-center px-6 md:px-8 py-4 max-w-7xl mx-auto">
-        <a href="#home" class="text-xl font-bold tracking-tighter text-on-background headline-font">Ragini Kalvade</a>
+        <a href="#home" class="text-lg font-semibold text-on-background display-font">Ragini Kalvade</a>
 
         <div class="hidden md:flex items-center gap-8">
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#home">Home</a>
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#about">About</a>
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#skills">Skills</a>
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#experience">Experience</a>
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#projects">Projects</a>
-            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font tracking-tight pb-1 border-b-2 border-transparent" href="#contact">Contact</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#home">Home</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#about">About</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#skills">Skills</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#experience">Experience</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#projects">Projects</a>
+            <a class="nav-link text-on-surface-variant hover:text-primary transition-colors headline-font pb-1 border-b-2 border-transparent" href="#contact">Contact</a>
         </div>
 
         <div class="hidden md:flex items-center gap-3 text-primary">
@@ -1947,7 +2065,7 @@
                 </div>
 
                 <div class="space-y-2">
-                    <h1 class="headline-font text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter text-on-background leading-[1.05]">
+                    <h1 class="display-font text-4xl md:text-5xl lg:text-6xl font-semibold text-on-background">
                         Ragini Kalvade
                     </h1>
                     <p class="headline-font text-2xl md:text-3xl font-semibold text-primary">
@@ -1956,7 +2074,7 @@
                     <p class="text-lg md:text-xl text-on-surface-variant max-w-2xl font-light leading-relaxed mx-auto lg:mx-0">
                         I build products end to end — and the RAG, distributed, and ML systems underneath them.
                     </p>
-                    <p class="hero-thesis headline-font mx-auto lg:mx-0">The Ordinary Computer Scientist</p>
+                    <p class="hero-thesis display-font mx-auto lg:mx-0">The Ordinary Computer Scientist</p>
                     <p class="hero-thesis-gloss mx-auto lg:mx-0">Ordinary tools. Used carefully. For an unreasonable amount of time.</p>
                 </div>
 
@@ -2031,11 +2149,11 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
                 <div class="lg:col-span-5">
                     <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// About</span>
-                    <h2 class="headline-font text-4xl md:text-5xl font-bold tracking-tight mt-3 mb-6">
+                    <h2 class="headline-font text-4xl md:text-5xl font-semibold mt-3 mb-6">
                         AI systems across <br />
                         <span class="text-primary">research & production</span>.
                     </h2>
-                    <div class="w-24 h-1 bg-primary/60 rounded-full mb-8"></div>
+                    <div class="needle-rule mb-8" aria-hidden="true"></div>
                 </div>
                 <div class="lg:col-span-7">
                     <div class="space-y-6 text-lg text-on-surface-variant font-light leading-relaxed">
@@ -2155,7 +2273,7 @@
             <div class="flex justify-between items-end mb-12 flex-wrap gap-4">
                 <div>
                     <span class="mono-accent text-tertiary text-xs tracking-widest uppercase">// Toolkit</span>
-                    <h2 class="headline-font text-4xl md:text-5xl font-bold tracking-tight mt-3">Technical Stack</h2>
+                    <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Technical Stack</h2>
                     <p class="text-on-surface-variant mt-2 font-light">Frameworks, infrastructure, and observability tools I use in production.</p>
                 </div>
                 <div class="skill-tabs-scroll">
@@ -2413,7 +2531,7 @@
         <div class="max-w-7xl mx-auto">
             <div class="mb-12">
                 <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Timeline</span>
-                <h2 class="headline-font text-4xl md:text-5xl font-bold tracking-tight mt-3">Experience</h2>
+                <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Experience</h2>
                 <p class="text-on-surface-variant mt-2 font-light">Where I've shipped code and research.</p>
             </div>
 
@@ -2424,14 +2542,14 @@
                         <img src="media/gofig_logo.png" alt="GoFig" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" width="89" height="96" loading="lazy" decoding="async" />
                         <div>
                             <div class="headline-font font-semibold text-on-surface">GoFig</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">AI Engineering</div>
+                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Product Eng · Software Eng</div>
                         </div>
                     </button>
                     <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container-highest border border-outline-variant/15 hover:border-primary/30 flex items-center gap-3 transition" data-tab="taulia">
                         <img src="media/sap_taulia_logo.png" alt="SAP Taulia" class="w-8 h-8 shrink-0 rounded object-contain bg-white/90 p-0.5" width="96" height="47" loading="lazy" decoding="async" />
                         <div>
                             <div class="headline-font font-semibold text-on-surface">SAP Taulia</div>
-                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Risk · Compliance · AI</div>
+                            <div class="mono-accent text-[10px] text-outline uppercase tracking-widest">Product Eng · AI Tooling</div>
                         </div>
                     </button>
                     <button class="exp-tab shrink-0 text-left px-5 py-4 rounded-lg bg-surface-container-highest border border-outline-variant/15 hover:border-primary/30 flex items-center gap-3 transition" data-tab="uic">
@@ -2455,7 +2573,7 @@
                     <div class="exp-panel active bg-surface-container rounded-xl p-8 border border-outline-variant/15" id="exp-gofig">
                         <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
                             <div>
-                                <h3 class="headline-font text-2xl font-bold">AI Engineer</h3>
+                                <h3 class="headline-font text-2xl font-bold">Product Engineer · Software Engineer</h3>
                                 <p class="text-primary mono-accent text-sm mt-1">@ GoFig</p>
                             </div>
                             <span class="mono-accent text-xs text-outline tracking-widest uppercase">Chicago, IL · Remote · Sep 2026 — Present</span>
@@ -2481,18 +2599,19 @@
                     <div class="exp-panel bg-surface-container rounded-xl p-8 border border-outline-variant/15" id="exp-taulia">
                         <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
                             <div>
-                                <h3 class="headline-font text-2xl font-bold">Risk, Compliance, and AI Intern</h3>
+                                <h3 class="headline-font text-2xl font-bold">Product Engineer, Risk &amp; Compliance AI Tooling</h3>
                                 <p class="text-primary mono-accent text-sm mt-1">@ SAP Taulia</p>
                             </div>
                             <span class="mono-accent text-xs text-outline tracking-widest uppercase">Chicago, IL · Aug 2026 — Present</span>
                         </div>
                         <ul class="space-y-3 text-on-surface-variant font-light">
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Led the KYC screening migration from Smartsheet and Apps Script into Jira as a single system of record, mapping 24–26 fields per issue type and importing 1,139 validated historical cases.</li>
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Built an AI-assisted screening pipeline integrating Refinitiv World-Check entity screening and Gemini adverse-media screening with Jira over REST API, removing a manual copy-paste handoff from the analyst workflow.</li>
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Built a forensic invoice-fraud tool in Python and Streamlit running 10 risk rules — including Benford’s Law deviation, structuring detection, and duplicate funding — over full invoice populations, with SSO attribution on every alert resolution.</li>
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Shipped an AI tools management hub for the risk and compliance team: a searchable registry by owner, category, and status, on an Apps Script CRUD backend with a React front end.</li>
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Built an incident logging and reporting system on a 24-field schema covering 440+ incidents, surfacing 6 KPIs across 5 charts with AI-generated executive summaries.</li>
-                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Designed a governance framework for agentic AI in regulated workflows, with confidence-threshold escalation tiers, 3-layer content safety, and decision traces logged to an audit table.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Own internal tooling end to end — scoping with risk, compliance, procurement, and legal stakeholders, then designing, building, and shipping the product they use daily.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Shipped the KYC screening platform migration off Smartsheet and Apps Script into Jira as a single system of record, running requirements sessions with compliance analysts and legal to model 24–26 fields per issue type and migrating 1,139 validated historical cases with zero data loss.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Designed and built an AI-assisted screening service integrating Refinitiv World-Check entity screening and Gemini adverse-media screening with Jira over REST API, eliminating a manual copy-paste handoff and cutting analyst time per case.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Built a forensic invoice-fraud product in Python and Streamlit — 10 risk rules including Benford’s Law deviation, structuring detection, and duplicate funding — scoring full invoice populations, with SSO attribution on every alert resolution for audit defensibility.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Shipped an AI tools management hub serving risk, compliance, procurement, and legal: a searchable registry by owner, category, and status on an Apps Script CRUD backend with a React front end, now the intake path for new AI tool requests.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Built an incident logging and reporting system on a 24-field schema covering 440+ incidents, with 6 KPIs across 5 charts and AI-generated executive summaries read by cross-functional leadership.</li>
+                            <li class="flex gap-3"><span class="text-tertiary mono-accent mt-1">▸</span>Partnered with legal and compliance to design a governance framework for agentic AI in regulated workflows — confidence-threshold escalation tiers, 3-layer content safety, and decision traces logged to an audit table — then implemented it in the tools above.</li>
                         </ul>
                         <div class="flex flex-wrap gap-2 mt-6">
                             <span class="px-2 py-1 bg-surface-container-highest text-[10px] mono-accent rounded border border-outline-variant/10 text-outline uppercase">Python</span>
@@ -2501,6 +2620,7 @@
                             <span class="px-2 py-1 bg-surface-container-highest text-[10px] mono-accent rounded border border-outline-variant/10 text-outline uppercase">Jira REST API</span>
                             <span class="px-2 py-1 bg-surface-container-highest text-[10px] mono-accent rounded border border-outline-variant/10 text-outline uppercase">React</span>
                             <span class="px-2 py-1 bg-surface-container-highest text-[10px] mono-accent rounded border border-outline-variant/10 text-outline uppercase">Governance</span>
+                            <span class="px-2 py-1 bg-surface-container-highest text-[10px] mono-accent rounded border border-outline-variant/10 text-outline uppercase">Cross-Functional</span>
                         </div>
                     </div>
 
@@ -2585,7 +2705,7 @@
             <div class="flex justify-between items-end mb-16 flex-wrap gap-4">
                 <div>
                     <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Things I built</span>
-                    <h2 class="headline-font text-4xl md:text-5xl font-bold tracking-tight mt-3">Projects</h2>
+                    <h2 class="display-font text-3xl md:text-4xl font-semibold mt-3">Projects</h2>
                     <p class="text-on-surface-variant mt-2 font-light">Five I&rsquo;m willing to defend in an interview.</p>
                 </div>
                 <a href="https://github.com/ragini-kalvade" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-2 text-primary font-medium hover:gap-4 transition-all">
@@ -2604,44 +2724,44 @@
         <div class="max-w-5xl mx-auto relative z-10">
             <div class="text-center mb-16">
                 <span class="section-label mono-accent text-tertiary text-xs tracking-widest uppercase">// Say hi</span>
-                <h2 class="headline-font text-4xl md:text-6xl font-bold tracking-tight mt-3">Contact</h2>
+                <h2 class="display-font text-3xl md:text-5xl font-semibold mt-3">Contact</h2>
                 <p class="text-on-surface-variant mt-4 font-light max-w-2xl mx-auto">
                     I'm open to product engineering, full-stack, software engineering, AI/ML systems, backend, distributed systems, and research engineering roles.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <a href="mailto:raginikalvade@gmail.com?subject=Let's Collaborate!" class="group bg-surface-container rounded-xl p-8 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-5">
-                    <div class="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
+                <a href="mailto:raginikalvade@gmail.com?subject=Let's Collaborate!" class="group bg-surface-container rounded-xl p-6 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
                         <i class="fas fa-envelope text-primary text-xl"></i>
                     </div>
-                    <div class="flex-1">
+                    <div class="flex-1 min-w-0">
                         <div class="mono-accent text-[10px] text-outline tracking-widest uppercase mb-1">Email</div>
-                        <div class="headline-font font-semibold text-on-surface group-hover:text-primary transition-colors">raginikalvade@gmail.com</div>
+                        <div class="headline-font font-semibold text-on-surface break-words group-hover:text-primary transition-colors">raginikalvade@gmail.com</div>
                     </div>
-                    <span class="material-symbols-outlined text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    <span class="material-symbols-outlined shrink-0 text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
                 </a>
 
-                <a href="https://linkedin.com/in/ragini-kalvade" target="_blank" rel="noopener" class="group bg-surface-container rounded-xl p-8 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-5">
-                    <div class="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
+                <a href="https://linkedin.com/in/ragini-kalvade" target="_blank" rel="noopener" class="group bg-surface-container rounded-xl p-6 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
                         <i class="fab fa-linkedin text-primary text-xl"></i>
                     </div>
-                    <div class="flex-1">
+                    <div class="flex-1 min-w-0">
                         <div class="mono-accent text-[10px] text-outline tracking-widest uppercase mb-1">LinkedIn</div>
-                        <div class="headline-font font-semibold text-on-surface group-hover:text-primary transition-colors">/in/ragini-kalvade</div>
+                        <div class="headline-font font-semibold text-on-surface break-words group-hover:text-primary transition-colors">/in/ragini-kalvade</div>
                     </div>
-                    <span class="material-symbols-outlined text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    <span class="material-symbols-outlined shrink-0 text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
                 </a>
 
-                <a href="https://github.com/ragini-kalvade" target="_blank" rel="noopener" class="group bg-surface-container rounded-xl p-8 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-5">
-                    <div class="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
+                <a href="https://github.com/ragini-kalvade" target="_blank" rel="noopener" class="group bg-surface-container rounded-xl p-6 border border-outline-variant/15 hover:border-primary/40 transition-all flex items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
                         <i class="fab fa-github text-primary text-xl"></i>
                     </div>
-                    <div class="flex-1">
+                    <div class="flex-1 min-w-0">
                         <div class="mono-accent text-[10px] text-outline tracking-widest uppercase mb-1">GitHub</div>
-                        <div class="headline-font font-semibold text-on-surface group-hover:text-primary transition-colors">ragini-kalvade</div>
+                        <div class="headline-font font-semibold text-on-surface break-words group-hover:text-primary transition-colors">ragini-kalvade</div>
                     </div>
-                    <span class="material-symbols-outlined text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    <span class="material-symbols-outlined shrink-0 text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
                 </a>
             </div>
 

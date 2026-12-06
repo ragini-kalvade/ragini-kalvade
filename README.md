@@ -67,7 +67,7 @@ ETL pipelines, time-series analysis
 
 ## Experience
 
-### AI Engineer — GoFig
+### Product Engineer · Software Engineer — GoFig
 *Chicago, IL (Remote) · Sep 2026 — Present*
 
 - Shipped prompt-injection protection for LLM agent runs, gating any write that follows
